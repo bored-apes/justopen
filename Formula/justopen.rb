@@ -1,9 +1,9 @@
 class Justopen < Formula
   desc "Type o and a few letters to open anything on your Mac"
   homepage "https://bored-apes.github.io/justopen/"
-  url "https://github.com/bored-apes/justopen/releases/download/v1.1.0/justopen-1.1.0.tar.gz"
-  version "1.1.0"
-  sha256 "9debf47dcee018da3ddbb999978fd615c2847a7eab5160c4fd214c34a68378de"
+  url "https://github.com/bored-apes/justopen/releases/download/v1.1.1/justopen-1.1.1.tar.gz"
+  version "1.1.1"
+  sha256 "5598c45c0c9e58ff9772a9c5cf3b851385bb2842355434e07ecb3ae545c106c7"
   license "MIT"
 
   depends_on :macos
