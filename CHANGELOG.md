@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: with Homebrew, `o update` could miss a version released in the last day
+
 ## 1.1.1
 
 - Fixed: `1` to `9` went to the wrong folder once you had visited more than two

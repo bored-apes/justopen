@@ -371,7 +371,12 @@ class Framework(Base):
         self.assertNotIn("Cellar", rc)
         self.assertIn("brew/opt/justopen", self.zsh("print $O_HOME")[0])
         run(cellar, "update")
-        self.assertIn("brew upgrade justopen", self.called())
+        both = "brew update --quiet\nbrew upgrade justopen\n"  # refresh first, or a new version is missed
+        self.assertIn(both, self.called())
+        self.calls.unlink()
+        (self.bin / "brew").write_text(f'#!/bin/sh\necho "brew $*" >> "{self.calls}"\n[ "$1" != update ]\n')
+        self.assertIn("could not refresh", run(cellar, "update"))
+        self.assertIn(both, self.called())  # a failed refresh does not stop the upgrade
         self.assertIn("(npm)", run(modules, "version"))
         run(modules, "update")
         self.assertIn("npm install -g justopen@latest", self.called())

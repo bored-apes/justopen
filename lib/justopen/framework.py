@@ -287,8 +287,12 @@ def update(ctx, args):
         return 0
     how = {"brew": ["brew", "upgrade", "justopen"], "npm": ["npm", "install", "-g", "justopen@latest"]}.get(installed_by())
     if how:
-        print("→ " + " ".join(how), flush=True)
         try:
+            if how[0] == "brew":  # upgrade alone trusts a list that can be a day old
+                print("→ brew update", flush=True)
+                if subprocess.run(["brew", "update", "--quiet"]).returncode:
+                    print("o: Homebrew could not refresh its list, so a new version may be missed", file=sys.stderr)
+            print("→ " + " ".join(how), flush=True)
             bad = int(subprocess.run(how).returncode != 0)
         except OSError:
             sys.exit(f"o: {how[0]} isn't available in this terminal")
