@@ -6,7 +6,7 @@ url=${3:-https://github.com/bored-apes/justopen/releases/download/v$version/just
 cat <<EOF
 class Justopen < Formula
   desc "Type o and a few letters to open anything on your Mac"
-  homepage "https://bored-apes.github.io/justopen/"
+  homepage "https://justopen.dev/"
   url "$url"
   version "$version"
   sha256 "$sha"

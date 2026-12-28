@@ -1,6 +1,6 @@
 # justopen
 
-[Website](https://bored-apes.github.io/justopen/) · [Changelog](CHANGELOG.md)
+[Website](https://justopen.dev/) · [Changelog](CHANGELOG.md)
 
 Type just `o` and a few letters. Your Mac does the rest.
 
