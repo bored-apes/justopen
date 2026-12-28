@@ -108,9 +108,24 @@ class Opening(Base):
         self.assertIn(f"open -a /System/Applications/Utilities/Terminal.app {self.home}/Desktop/Work/Edutech", self.called())
         self.assertIn("nothing called 'zzqqxx'", self.o("term", "zzqqxx", ok=False))
 
+    def test_app_and_far_folder_in_any_order(self):
+        far = self.home / "code" / "a" / "b" / "atlas"  # only Spotlight finds this one
+        far.mkdir(parents=True)
+        (self.bin / "mdfind").write_text(f'#!/bin/sh\ncase "$*" in *\\"\\*atlas\\*\\"*) echo "{far}";; esac\n')
+        for words in ("terminal atlas", "atlas in terminal", "atlas terminal", "atlas term"):
+            self.opens(words, "code/a/b/atlas in Terminal")
+        self.assertNotIn("atlas in", self.o("-n", "atla", "terminal"))  # part of a name is not enough this far away
+
     def test_a_file_named_like_an_app_still_opens(self):
         self.folder("terminal notes")
         self.opens("terminal notes", "Desktop/terminal notes\n")
+
+    def test_a_far_file_named_like_an_app_is_offered_first(self):
+        both = [self.home / "code" / n for n in ("atlas", "atlas terminal")]
+        for d in both:
+            d.mkdir(parents=True)
+        (self.bin / "mdfind").write_text(f'#!/bin/sh\ncase "$*" in *"atlas terminal"*) echo "{both[1]}";; *) echo "{both[0]}";; esac\n')
+        self.assertIn("folder: ~/code/atlas terminal", self.o("-n", "atlas", "terminal", ok=False))
 
     def test_browser_and_page(self):
         self.opens("safari youtube", "https://www.youtube.com in Safari")

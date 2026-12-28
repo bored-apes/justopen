@@ -265,7 +265,7 @@ def site_and_words(argv):
     return None, ""
 
 
-def open_with(app, argv, ctx, shortcuts, sure):
+def open_with(app, argv, ctx, shortcuts, sure, guess=True):
     """Open a project, file or page with one app. None means nothing fits."""
     do, text = ctx.do, " ".join(argv)
     browser, projects = KINDS.get(app[1]) == "b", KINDS.get(app[1]) == "p"
@@ -298,15 +298,15 @@ def open_with(app, argv, ctx, shortcuts, sure):
         return do.url(web_address(text) or DEFAULTS["g"].replace("{q}", quote_plus(text)), app=app)
     if not sure:
         return None
-    if not pool or not any(i[0] == "folder" for i in pool):
+    if KINDS.get(app[1]) == "":  # these only open files, and those were all checked above
         return None
     wider = [i for i in spotlight(text) if not projects or i[0] == "folder"]
     if wider and score(text, wider[0][1]) >= 95 and "/node_modules/" not in wider[0][2]:
         return do.path(wider[0][2], app)
-    guess = closest(text, [n for k, n, _ in pool if k == "folder"])
-    if guess:
-        print(f"{text} → {guess}")
-        return do.path(next(p for k, n, p in pool if n == guess and k == "folder"), app)
+    near = closest(text, [n for k, n, _ in pool if k == "folder"]) if guess else None
+    if near:
+        print(f"{text} → {near}")
+        return do.path(next(p for k, n, p in pool if n == near and k == "folder"), app)
     return None
 
 
@@ -358,6 +358,7 @@ def open_words(argv, ctx, shortcuts):
     pool = [i for i in everything(shortcuts) if i[0] not in ("command", "workspace")]
     hits = rank(text, pool, usage)
     best = match(text, hits[0][0]) if hits else 0
+    app = None
     if len(argv) > 1 and best < 95:
         parts = [p.strip() for p in re.split(r",\s+", text) if p.strip(" ,")]
         if len(parts) > 1 and not site_and_words(parts[0].split())[1]:  # o youtube, gmail, teams
@@ -385,6 +386,10 @@ def open_words(argv, ctx, shortcuts):
 
     wider = spotlight(text)  # nothing nearby: look across the whole Mac
     if not any(score(text, i[1]) >= 95 for i in wider):
+        # "atlas vsc": the app came last, so the folder was only looked for nearby until now
+        done = open_with(app, others, ctx, shortcuts, True, guess=False) if app else None
+        if done is not None:
+            return done
         site = closest(argv[0], SITES) if rest else None
         if site and SITES[site][1]:
             print(f"{argv[0]} → {site}")

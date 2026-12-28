@@ -239,7 +239,7 @@ function makeMac({files,apps,workspaces={}}){ // files: full paths, folders end 
       if(k==='workspace'){const s=workspaces[n];opened(`${s.editor}: ${s.dir}`,{kind:'folder',name:base(s.dir),path:s.dir,app:s.editor});say(`→ ${s.run} (starting…)`);url(s.url);for(const x of s.tabs)url(x);R.workspace=n;return true}
       if(k==='shortcut')return /^[a-z][\w+.-]*:/i.test(t)?url(shortcutUrl(t,w),null,findSite(n),w):path(t);
       return path(t)};
-    const openWith=(app,argv,sure)=>{const t=argv.join(' '),browser=KINDS[app[1]]==='b',projects=KINDS[app[1]]==='p';
+    const openWith=(app,argv,sure,guess=true)=>{const t=argv.join(' '),browser=KINDS[app[1]]==='b',projects=KINDS[app[1]]==='p';
       if(workspaces[t.toLowerCase()])return path(workspaces[t.toLowerCase()].dir,app);
       if(t&&exists(t))return path(t,app);if(/^https?:\/\//i.test(t))return url(t,app);
       const target=DEFAULTS[argv[0].toLowerCase()]||'';
@@ -248,10 +248,10 @@ function makeMac({files,apps,workspaces={}}){ // files: full paths, folders end 
       let pool=near;if(KINDS[app[1]]==='')pool=pool.filter(i=>i[0]==='file');
       for(const g of projects?[pool.filter(i=>i[0]==='folder'),pool]:[pool]){const h=rank(t,g,1);if(h[0]&&match(t,h[0][0])>=(browser?95:55))return path(h[0][0][2],app)}
       if(browser)return url(webAddress(t)||DEFAULTS.g.replace('{q}',plus(t)),app);
-      if(!sure||!pool.some(i=>i[0]==='folder'))return null;
+      if(!sure||KINDS[app[1]]==='')return null;
       const wide=spotlight(t).filter(i=>!projects||i[0]==='folder');
       if(wide[0]&&score(t,wide[0][1])>=95&&!wide[0][2].includes('/node_modules/'))return path(wide[0][2],app);
-      const g=closest(t,pool.filter(i=>i[0]==='folder').map(i=>i[1]));
+      const g=guess&&closest(t,pool.filter(i=>i[0]==='folder').map(i=>i[1]));
       if(g){say(`${t} → ${g}`);return path(pool.find(i=>i[1]===g&&i[0]==='folder')[2],app)}
       return null};
     const missing=n=>{say(`o: ${n} is not installed.${CASKS[n]?` Get it with: o install ${CASKS[n]}`:''}`);R.failed=true;return true};
@@ -270,12 +270,12 @@ function makeMac({files,apps,workspaces={}}){ // files: full paths, folders end 
       const [st,sw]=siteAndWords(argv);if(st&&!sw)return site(st);
       if(learned[low])return item(learned[low]);
       const pool=[...Object.entries(DEFAULTS).map(([k,v])=>['shortcut',k,v]),...appItems,...Object.entries(SITES).map(([n,s])=>['site',n,s[0]]),...near];
-      const hits=rank(text,pool),best=hits[0]?match(text,hits[0][0]):0;
+      const hits=rank(text,pool),best=hits[0]?match(text,hits[0][0]):0;let app=null,others;
       if(argv.length>1&&best<95){
         const parts=text.split(/,\s+/).map(p=>p.trim()).filter(p=>p.replace(/[ ,]/g,''));
         if(parts.length>1&&!siteAndWords(parts[0].split(/\s+/))[1]){for(const p of parts){words(p.split(/\s+/));if(R.picker)break}return true}
         if(st&&SITES[st][1])return site(st,sw);
-        const whole=hits[0]&&squash(hits[0][0][1]).includes(squash(text)),[a,o,sure]=whole?[null,argv,false]:splitApp(argv);
+        const whole=hits[0]&&squash(hits[0][0][1]).includes(squash(text)),[a,o,sure]=whole?[null,argv,false]:splitApp(argv);app=a;others=o;
         const done=a?openWith(a,o,sure):null;if(done!==null)return done;
         const m=knownApp(argv[0]);if(m&&KINDS[m]&&best<55&&!a)return missing(m);
         if(a&&sure&&best<55&&!tty){say(`o: found ${a[1]}, but nothing called '${o.join(' ')}'.`);R.failed=true;return true}}
@@ -283,7 +283,8 @@ function makeMac({files,apps,workspaces={}}){ // files: full paths, folders end 
       if(best>=55)return item(hits[0][0]);
       const m=knownApp(text);if(m)return missing(m);
       const wide=spotlight(text);
-      if(!wide.some(i=>score(text,i[1])>=95)){const s=rest?closest(argv[0],Object.keys(SITES)):null;
+      if(!wide.some(i=>score(text,i[1])>=95)){const far=app?openWith(app,others,true,false):null;if(far!==null)return far;
+        const s=rest?closest(argv[0],Object.keys(SITES)):null;
         if(s&&SITES[s][1]){say(`${argv[0]} → ${s}`);return site(s,rest)}
         const names={};for(const i of [...pool].reverse())if(['app','site','folder'].includes(i[0]))names[i[1]]=i;
         const g=closest(text,Object.keys(names));if(g){say(`${text} → ${g}`);return item(names[g])}}

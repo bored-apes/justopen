@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 from justopen import cli, core, names  # noqa: E402
 
-TRY = """vsc atlas|atlas in cursor|code atlas|atlas with zed|finder atlas|xcode pixel-engine|vsc novel|atlas vsc|atlas|pixel-engine
+TRY = """vsc atlas|atlas vsc|atlas cursor|novel zed|pixel-engine code|atla vsc|portfolo vsc|redit zed|ramen vsc|yutube zed|atlas preview|atlas in cursor|code atlas|atlas with zed|finder atlas|xcode pixel-engine|vsc novel|atlas vsc|atlas|pixel-engine
 novel|goa|invoice march|invoice march in preview|preview invoice april|vsc|ps|ppt|qt|gc|tg|bks|vs code|visual studio|xl budget
 yutube lofi beats|youtube lofi beats|yt|yt lofi|gh justopen|github torvalds/linux|safari gmail|gmail in arc|chrome github react|wiki ramen
 gmail, teams, vsc portfolio|slack, spotify|github.com|localhost:3000|3000|you@example.com|portfolio|prtfolio|portfolo in vsc|holiday

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Fixed: with Homebrew, `o update` could miss a version released in the last day
+- Fixed: `o atlas vsc` now finds a folder anywhere on the Mac, like `o vsc atlas` does
+- Fixed: both also work when Desktop, Documents and Downloads have no folders in them
 
 ## 1.1.1
 
