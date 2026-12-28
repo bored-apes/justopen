@@ -30,13 +30,19 @@ if [[ $- == *i* ]]; then
   [ "${HISTSIZE:-0}" -ge 10000 ] || HISTSIZE=10000
 fi
 
+# colours, cursor and start folder from `o look`
+# shellcheck source=shell/look.sh
+. "$O_HOME/shell/look.sh"
+
 _o_last_dir=$PWD
 _o_visit() {
   local code=$?
   if [ "$PWD" != "$_o_last_dir" ]; then
     _o_last_dir=$PWD
+    _o_keep_folder
     [ "$PWD" = "$HOME" ] || [ "$PWD" = / ] || printf '%s\n' "$PWD" >> "$O_CONFIG/dirs"
   fi
+  [ -z "$_o_cursor" ] || printf '%s' "$_o_cursor"
   return $code
 }
 PROMPT_COMMAND="_o_visit${PROMPT_COMMAND:+; $PROMPT_COMMAND}"

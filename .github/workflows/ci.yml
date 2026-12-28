@@ -43,4 +43,4 @@ jobs:
         run: |
           check() { docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.12.0 "$@"; }
           check tools/*.sh
-          check -s bash shell/o.bash
+          check -s bash -x shell/o.bash shell/look.sh

@@ -16,10 +16,6 @@ PyCharm | pycharm | pyc charm | p
 WebStorm | webstorm | wstorm | p
 PhpStorm | phpstorm | pstorm | p
 GoLand | goland | | p
-Terminal | | term tty | p
-iTerm | iterm2 | iterm2 it2 | p
-Warp | warp | | p
-Ghostty | ghostty | gty | p
 Finder | | files explorer | p
 Safari | | saf | b
 Google Chrome | google-chrome | chrome gc chr | b

@@ -1,5 +1,5 @@
 """The website's demo must answer like the real command. Needs node; skipped without it."""
-import contextlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
+import contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -28,8 +28,15 @@ class Demo(unittest.TestCase):
 
     def test_names_are_current(self):
         text = (ROOT / "site/engine.js").read_text()
-        self.assertIn(names._APPS, text)
+        # the site names no terminal apps, so those lines are left out there
+        hidden = ("Terminal |", "iTerm |", "Warp |", "Ghostty |")
+        self.assertIn("\n".join(x for x in names._APPS.split("\n") if not x.startswith(hidden)), text)
         self.assertIn(names._SITES, text)
+
+    def test_no_terminal_apps_are_named(self):
+        for f in (ROOT / "site").iterdir():
+            found = re.findall(r"ghostty|iterm|\bwarp\b|kitty|alacritty|wezterm|oh.?my.?zsh|\bomz\b|\bTerminal\b(?! *[|{])", f.read_text(), re.I)
+            self.assertEqual([], [x for x in found if x != "terminal"], f.name)
 
     def test_same_answers(self):
         sample = self.node("console.log(JSON.stringify(E.SAMPLE))")

@@ -3,7 +3,7 @@ import os, re, subprocess, sys
 from collections import namedtuple
 from urllib.parse import quote_plus
 
-from . import framework, system  # noqa: F401  (they register their commands)
+from . import framework, look, system  # noqa: F401  (they register their commands)
 from .core import (CONFIG, DEFAULTS, HOME, LEARNED, SHORTCUTS, USAGE, WORKSPACES, Opener, apps, closest, everything,
                    files, load, match, rank, save, score, shortcut_url, spotlight)
 from .names import CASKS, KINDS, NICKS, SITES, find_site, known_app, squash
@@ -129,7 +129,7 @@ def help_(ctx, args):
             groups.setdefault(c.group, []).append((c.name, c.args, c.help))
     groups[system.FIND] += [(n, *IN_SHELL[n]) for n in ("cd", "mkcd")]
     groups[framework.GROUP] += [(n, *IN_SHELL[n]) for n in ("alias", "reload")]
-    for g in (OPEN, WORK, system.FIND, system.MAC, system.PROC, system.TOOLS, framework.GROUP):
+    for g in (OPEN, WORK, system.FIND, system.MAC, system.PROC, system.TOOLS, look.TERM, framework.GROUP):
         print(f"\n{bold}{g}{off}")
         for n, a, h in groups[g]:
             print(f"  o {(n + ' ' + a).strip():<28} {dim}{h}{off}")
@@ -194,6 +194,13 @@ def complete(words):
             rows = [(v, "") for v in ("list", "enable", "disable", "add", "rm")]
         elif cmd == "theme":
             rows = [(v, "") for v in ("list", "set", "preview")]
+        elif cmd == "look" and n == 2:
+            rows = [(p, "") for p in look.PARTS]
+        elif cmd == "look":
+            kind = {"colors": [*look.SCHEMES, "off"], "cursor": [*look.CURSORS, "off"], "start": ["last", "home"]}
+            rows = [(v, "") for v in kind.get(words[1], ["off"])]
+        elif cmd == "replay" and look.TAPES.is_dir():
+            rows = [(t.name, "") for t in look.TAPES.iterdir()]
         elif cmd in ("stop", "logs", "ws"):
             rows = [(w, "workspace") for w in load(WORKSPACES, {})]
         elif cmd == "rm":
@@ -430,6 +437,8 @@ def main(argv):
         argv = ["version"]
     if argv and argv[0] == "_complete":
         return complete(argv[1:])
+    if argv and argv[0] == "_finished":
+        return look.finished(argv[1:])
     if argv and argv[0] == "_path":
         d = jump_target(" ".join(argv[1:]))
         print(d or f"o: no folder matches '{' '.join(argv[1:])}'", file=sys.stdout if d else sys.stderr)

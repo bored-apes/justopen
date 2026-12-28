@@ -208,6 +208,35 @@ o() {
 }
 alias o='noglob o'   # so  o calc 2*3  and  o https://x.com/?q=1  need no quotes
 
+# ---------- the window: colours, cursor, finished commands (o look) ----------
+source $O_HOME/shell/look.sh
+_o_window_preexec() {
+  typeset -gF _o_ran_at=$EPOCHREALTIME
+  typeset -g _o_ran=${${(z)1}[1]:t}
+  (( _o_marks )) && print -n '\e]133;C\a'
+}
+_o_window_precmd() {
+  local code=$? limit
+  if (( ${_o_ran_at:-0} )); then
+    (( _o_marks )) && print -n "\e]133;D;$code\a"
+    if [[ -r $O_CONFIG/look/notify && $_o_ran != (vi|vim|nvim|nano|emacs|less|more|man|top|htop|ssh|tmux|screen|o|fg|zsh|bash|claude|python3) ]]; then
+      limit=$(<$O_CONFIG/look/notify)
+      [[ $limit == <1-> ]] && (( EPOCHREALTIME - _o_ran_at >= limit )) &&
+        ( command o _finished $(( EPOCHREALTIME - _o_ran_at )) $code "$_o_ran" >/dev/null 2>&1 & )
+    fi
+  fi
+  _o_ran_at=0
+  (( _o_marks )) && print -n '\e]133;A\a'
+  [[ -z $_o_cursor ]] || print -rn -- $_o_cursor
+  return $code
+}
+# Marks around each command let a terminal jump between prompts. Skipped when the terminal adds its own.
+typeset -gi _o_marks=0
+[[ -t 1 && $TERM != (dumb|linux) && -z $TMUX$GHOSTTY_SHELL_FEATURES$GHOSTTY_RESOURCES_DIR$ITERM_SHELL_INTEGRATION_INSTALLED$KITTY_WINDOW_ID$VSCODE_INJECTION && $TERM_PROGRAM != (WarpTerminal|vscode) ]] && _o_marks=1
+add-zsh-hook preexec _o_window_preexec
+if [[ -t 1 && $TERM != (dumb|linux) ]]; then precmd_functions=(_o_window_precmd $precmd_functions); fi
+add-zsh-hook chpwd _o_keep_folder
+
 # remember visited folders, for `o cd`
 _o_visit() { [[ $PWD == $HOME || $PWD == / ]] || print -r -- "$PWD" >>| $O_CONFIG/dirs }
 add-zsh-hook chpwd _o_visit

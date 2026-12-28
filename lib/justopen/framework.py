@@ -405,6 +405,8 @@ def uninstall(ctx, args):
         sys.exit("o: use: o uninstall  or  o uninstall all")
     if not confirm(ctx, "Remove o" + (" and all your o settings" if args else "") + "?"):
         return 1
+    from .look import hotkey_off  # here, because look.py is loaded after this file
+    hotkey_off()
     for name in load(CONFIG / "workspaces.json", {}):
         if running(name):
             stop(name)

@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
+- New: `o mirror` shows you live from your camera, drawn in characters, in six colour styles or with your own words
+- New: `o look` changes the terminal itself: 13 colour schemes (or a colour file you downloaded), cursor, font,
+  notifications when a long command ends, opening where you left off, and one key that brings your terminal up from anywhere
+- New: `o split`, `o show <picture>`, `o record` and `o replay`
 - Fixed: with Homebrew, `o update` could miss a version released in the last day
 - Fixed: `o atlas vsc` now finds a folder anywhere on the Mac, like `o vsc atlas` does
 - Fixed: both also work when Desktop, Documents and Downloads have no folders in them

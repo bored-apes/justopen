@@ -74,6 +74,30 @@ If you use Oh My Zsh plugins without having Oh My Zsh, o downloads it once and u
 Your files live in `~/.config/o`: extra shell settings in `custom/*.zsh`, themes in `themes/`, plugins in `plugins/`,
 commands in `commands/`. Updates never touch them.
 
+## Your terminal, your way
+
+These work in the terminal you already use:
+
+| | |
+|---|---|
+| `o mirror` | see yourself live, drawn in characters. `c` changes the colours, `x` the letters, `space` freezes, `s` saves it as text, `q` quits |
+| `o mirror blue miss you` | draw yourself with your own words; also `green`, `pink`, `ascii`, `blocks` |
+| `o look` | see every setting below, and what it is now |
+| `o look colors nord` | change all the colours; `o look colors` shows the 13 built in |
+| `o look colors github-light nord` | one for light mode, one for dark (checked when a window opens) |
+| `o look colors ~/Downloads/mine.itermcolors` | use a colour file you downloaded |
+| `o look cursor bar` | or `block`, `underline`; add `steady` to stop the blinking |
+| `o look font "SF Mono" 14` | in Apple's Terminal only |
+| `o look notify 30s` | a notification when a long command ends and you are in another app (zsh) |
+| `o look start last` | new windows open in the folder you used last |
+| ``o look hotkey ctrl+` `` | one key brings your terminal up from anywhere, and hides it again; add a name to use another app: ``o look hotkey ctrl+` safari`` |
+| `o split` | two terminals in one window; needs tmux (`o install tmux`) |
+| `o show photo.jpg` | draw a picture in the terminal |
+| `o record`, `o replay` | keep what the screen shows, and play it back |
+
+Add `off` to undo a setting: `o look colors off`. In zsh, o also marks where each command starts, so terminals that support
+it can jump from prompt to prompt. See-through windows, blur and drawing speed belong to the terminal app itself.
+
 ### Writing a theme
 
 A theme is a `<name>.zsh-theme` file that sets `PROMPT`. You can use `$O_GIT` (branch), `$O_GIT_DIRTY` (`*`),
@@ -87,6 +111,9 @@ Inside `${...}` write colours as `$o_fg[red]` and `$o_bg[blue]`: `${O_GIT:+ $o_f
 - A guess never runs anything: scripts and installers are shown in Finder, and commands need their exact name.
 - macOS asks for permission the first time o controls another app. To search protected folders, give your terminal
   Full Disk Access (`o settings privacy`).
+- The mirror uses the camera only while it is open. Pictures stay on this Mac, and `s` saves text, not a photo.
+- Recordings hold everything the screen showed, passwords too if they were visible. Only you can read them.
+- `o look hotkey` adds a small helper that starts when you log in. `o look hotkey off` removes it.
 - No tracking. o only goes online when you ask: opening sites, `o update` (or `o update auto`), adding plugins,
   `o install`, `o upgrade`, `o ip public`.
 - Plugins are code that runs in your terminal. Add ones you trust.

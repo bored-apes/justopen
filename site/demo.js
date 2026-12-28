@@ -92,7 +92,7 @@ const videos=w=>`<div class="vid">${[[' for a rainy night','Live now','#4b38b8,#
 const page=o=>`<div class="page"><div class="hd"><span class="ic" style="--g:${glow(o.name)}">${esc(o.name[0].toUpperCase())}</span>${esc(o.name)}</div>${o.words?`<div class="pill">${esc(o.words)}</div>`:''}${bars(74,92,58)}<div class="goods">${[1,2,3].map(i=>tile(glow(o.name+i),'30%','')).join('')}</div>${bars(88,66)}</div>`;
 const face1=o=>{ // [front app, title, html, is it an address]
   if(o.kind==='site'){const u=o.url.replace(/^https?:\/\/(www\.)?/,'');return [o.app||'Safari',u,u.startsWith('localhost')?shop:o.name==='YouTube'&&o.words?videos(o.words):o.name==='Gmail'||u.startsWith('mail.google')?mail:page(o),true]}
-  if(o.kind==='app')return KINDS[o.name]==='p'&&!['Finder','Terminal','iTerm','Warp','Ghostty'].includes(o.name)?[o.name,o.name,editor('welcome')]:o.name==='Finder'?['Finder','Home',finder('~')]:[o.name,o.name,`<div class="appv"><span class="ic" style="--g:${glow(o.name)}">${esc(o.name.replace(/^(Microsoft|Adobe|Google) /,'')[0].toUpperCase())}</span>${esc(o.name)}</div>`];
+  if(o.kind==='app')return KINDS[o.name]==='p'&&o.name!=='Finder'?[o.name,o.name,editor('welcome')]:o.name==='Finder'?['Finder','Home',finder('~')]:[o.name,o.name,`<div class="appv"><span class="ic" style="--g:${glow(o.name)}">${esc(o.name.replace(/^(Microsoft|Adobe|Google) /,'')[0].toUpperCase())}</span>${esc(o.name)}</div>`];
   if(o.kind==='folder')return o.app&&o.app!=='Finder'?[o.app,`${o.name}, ${o.app}`,editor(o.name,o.path)]:['Finder',o.name,finder(o.path)];
   const app=o.app||(/\.pdf$/.test(o.name)?'Preview':/\.heic$|\.svg$/.test(o.name)?'Preview':/\.xlsx$/.test(o.name)?'Microsoft Excel':/\.docx$/.test(o.name)?'Microsoft Word':/\.key$/.test(o.name)?'Keynote':'TextEdit');
   return [app,o.name,/\.heic$/.test(o.name)?'<div class="pic"></div>':`<div class="doc"><b>${esc(o.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase()))}</b>${bars(60,95,88,92,40,90,96,70,84)}</div>`]};
@@ -111,7 +111,7 @@ const print=(t,c='a')=>{log.append(el('div',c,t));fit()};
 const setQ=v=>{q.value=v;q.style.setProperty('--n',[...v].length)};
 const words=t=>{const last=t.split(/,\s*/).pop().trim(),w=last.split(/\s+/),o=[last,w.filter(x=>!SMALL.includes(x)).join(' ')];for(let i=1;i<w.length;i++){o.push(w.slice(0,i).join(' '),w.slice(i).filter(x=>!SMALL.includes(x)).join(' '))}return o};
 const clear=()=>{choice=null;rows.hidden=true;rows.replaceChildren();wins.replaceChildren();calm();$('ps').textContent='❯ ';ln.children[1].hidden=false;$('cwd').textContent='~ zsh'};
-const fresh=()=>{clear();log.replaceChildren();light=false;box.classList.remove('light');$('front').textContent='Terminal';$('clock').textContent=clock(new Date);setQ('')};
+const fresh=()=>{clear();log.replaceChildren();light=false;box.classList.remove('light');undress();$('front').textContent='justopen';$('clock').textContent=clock(new Date);setQ('')};
 const close=async id=>{if(!wins.children.length)return;for(const w of wins.children)w.classList.add('out');await wait(250,id);wins.replaceChildren()};
 const openAll=async(r,id)=>{let k=0;for(const l of r.lines){const o=l.startsWith('→ ')&&!/\(starting…\)$/.test(l)?r.opens[k]:null;
     if(o){const from=show(o);await wait(o.path?380+trail.length*150:520,id);print(l);place(o,k++,r.opens.length,from);await wait(420,id)}else{print(l);await wait(/starting/.test(l)?1100:420,id)}}};
@@ -121,13 +121,25 @@ const list=()=>{const v=choice.auto?'':q.value.trim();let it=v?mac.rank(v,choice
   if(it[sel]&&choice.keep){const n=byPath[it[sel][2]];if(n)show({kind:n.kind,name:n.name,path:n.path})}else heat([v]);fit()};
 const ask=(items,r,keep,learn)=>{choice={items,r,keep,learn,auto:auto};sel=0;$('ps').textContent='o ❯ ';ln.children[1].hidden=true;setQ('');list()};
 const NOTE=t=>print(`(demo) o ${t} needs a real Mac. Install justopen to run it.`);
-const SOFT='recent emptytrash info battery mute unmute dark lock screenoff sleep restart shutdown logout ports top paste upgrade version changelog doctor list'.split(' '),HARD='search big reveal trash extract zip shot awake quit ip serve copy note remind say install plugin theme new update setup uninstall stop logs ws sites rm add mkcd'.split(' ');
+const SOFT='recent emptytrash info battery mute unmute dark lock screenoff sleep restart shutdown logout ports top paste upgrade version changelog doctor list replay'.split(' '),HARD='show split record replay search big reveal trash extract zip shot awake quit ip serve copy note remind say install plugin theme new update setup uninstall stop logs ws sites rm add mkcd'.split(' ');
 const hud=(t,v)=>{const h=el('div','hud',t);if(v!=null){const b=el('div');b.style.setProperty('--v',v+'%');h.append(b)}wins.append(h);setTimeout(()=>h.remove(),2600)};
+const SCHEMES={"aurora":["0f1230","e2e6ff","ffb489","1c2050","ff7f9f","8fe3b0","ffd08a","7fa2ff","c99bff","7fdcf0","c9cff5","5b64a8","ff9fb8","aef0c6","ffe0ae","a3bcff","dcbcff","a6e9f7","ffffff"],"dracula":["282a36","f8f8f2","f8f8f2","21222c","ff5555","50fa7b","f1fa8c","bd93f9","ff79c6","8be9fd","f8f8f2","6272a4","ff6e6e","69ff94","ffffa5","d6acff","ff92df","a4ffff","ffffff"],"nord":["2e3440","d8dee9","d8dee9","3b4252","bf616a","a3be8c","ebcb8b","81a1c1","b48ead","88c0d0","e5e9f0","4c566a","bf616a","a3be8c","ebcb8b","81a1c1","b48ead","8fbcbb","eceff4"],"gruvbox":["282828","ebdbb2","ebdbb2","282828","cc241d","98971a","d79921","458588","b16286","689d6a","a89984","928374","fb4934","b8bb26","fabd2f","83a598","d3869b","8ec07c","ebdbb2"],"tokyo-night":["1a1b26","c0caf5","c0caf5","15161e","f7768e","9ece6a","e0af68","7aa2f7","bb9af7","7dcfff","a9b1d6","414868","f7768e","9ece6a","e0af68","7aa2f7","bb9af7","7dcfff","c0caf5"],"catppuccin":["1e1e2e","cdd6f4","f5e0dc","45475a","f38ba8","a6e3a1","f9e2af","89b4fa","f5c2e7","94e2d5","bac2de","585b70","f38ba8","a6e3a1","f9e2af","89b4fa","f5c2e7","94e2d5","a6adc8"],"rose-pine":["191724","e0def4","e0def4","26233a","eb6f92","31748f","f6c177","9ccfd8","c4a7e7","ebbcba","e0def4","6e6a86","eb6f92","31748f","f6c177","9ccfd8","c4a7e7","ebbcba","e0def4"],"github-light":["ffffff","1f2328","0969da","24292f","cf222e","116329","4d2d00","0969da","8250df","1b7c83","6e7781","57606a","a40e26","1a7f37","633c01","218bff","a475f9","3192aa","8c959f"]};
+const undress=()=>{for(const k of ['--bg','--fg','--hi','--cu'])$('term').style.removeProperty(k);$('term').classList.remove('dressed')};
+const dress=n=>{const s=SCHEMES[n],t=$('term').style;t.setProperty('--bg','#'+s[0]);t.setProperty('--fg','#'+s[1]);t.setProperty('--hi','#'+s[4]);t.setProperty('--cu','#'+s[2]);$('term').classList.add('dressed')};
+// the mirror: the same characters the real one uses, looking at a drawn face instead of a camera
+const RAMP=" .'`:,-~;=+*xoahkbdXO0Q#%@";
+const reflect=(pre,cols,rows)=>{let last=0;const draw=t=>{let out='';for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const dx=(c/cols-.5)*1.05*cols/rows-Math.sin(t/900)*.16,dy=(r/rows-.5)*2.1,e=dx*dx/.42+dy*dy/.92,
+    lid=Math.sin(t/1700)>.985?.004:.016,eye=Math.min((dx-.25)**2,(dx+.25)**2)*.9+(dy+.2)**2*(.016/lid)<.0085,mouth=Math.abs(dy-.42+dx*dx*.9)<.05&&Math.abs(dx)<.3,hair=dy<-.5+dx*dx*.5&&e<1.12;
+    const l=eye||mouth?0:hair?.42+.1*Math.sin(dx*40):e<1?.96-Math.abs(dx+.1)*.5:e<1.02?.5:.16+.1*Math.sin(dx*3+t/2600)*Math.cos(dy*3);out+=RAMP[Math.round(Math.max(0,Math.min(1,l))*(RAMP.length-1))]}out+='\n'}pre.textContent=out};
+  const loop=t=>{if(!pre.isConnected)return;if(t-last>70&&!document.hidden&&pre.checkVisibility()){last=t;draw(t)}requestAnimationFrame(loop)};draw(0);if(!still.matches)requestAnimationFrame(loop)};
 const special=async(t,id)=>{const [c,...rest]=t.split(/\s+/),a=rest.join(' ');
   if(c==='dark'&&!a){light=!light;box.classList.toggle('light',light);print('switched appearance');return true}
   if(c==='vol'){const v=Math.min(100,parseInt(a));if(/^\d+$/.test(a)){print('volume '+v);hud('Volume',v)}else print('o: use a number: o vol 40');return true}
   if((c==='mute'||c==='unmute')&&!a){print(c==='mute'?'muted':'sound on');hud(c==='mute'?'Sound off':'Sound on');return true}
   if(c==='wifi'&&/^(on|off)?$/.test(a)){print(a?'Wi-Fi '+a:'Wi-Fi Power: On');if(a)hud('Wi-Fi '+a);return true}
+  if(c==='mirror'&&/^(color|blue|green|pink|ascii|blocks)?$/.test(a)){const w=place({kind:'app',name:'o mirror'},0,1,[.6,.6]),p=el('pre','asc '+(a||'color'));p.setAttribute('role','img');p.setAttribute('aria-label','A face drawn in characters');w.lastChild.replaceChildren(p);reflect(p,64,24);return true}
+  if(c==='look'){const [k,n]=rest;if(/^colou?rs?$/.test(k||'')){if(SCHEMES[n]){dress(n);print('colours: '+n)}else if(n==='off'){undress();print("colours are back to your terminal's own")}else print(n?`o: no colours called '${n}'. See them with: o look colors`:Object.keys(SCHEMES).join('  '));return true}
+    if(!k){print('colors   cursor   font   notify   start   hotkey\nTry: o look colors nord');return true}NOTE(t);return true}
   if(c==='battery'&&!a){print('78%, discharging, 5:12 left');return true}
   if(c==='calc'&&a){const v=/^[\d\s.+\-*/()%]+$/.test(a)?sum(a):NaN;print(Number.isFinite(v)?String(+v.toFixed(10)):'o: that is not a sum the demo can do');return true}
   if(c==='timer'&&a){const m=rest[0].match(/^(\d+)([smh]?)$/);if(!m){print('o: use: o timer 10m tea');return true}
@@ -138,7 +150,7 @@ const special=async(t,id)=>{const [c,...rest]=t.split(/\s+/),a=rest.join(' ');
   if(c==='cd'&&a){const p=mac.jump(a);if(p){show({kind:'folder',path:p});await wait(900,id);$('cwd').textContent=p+' zsh';print('now in '+p)}else print(`o: no folder matches '${a}'`);return true}
   if(c==='find'&&a){const f=mac.spotlight(a);if(f.length)ask(f,mac.run('.'),true);else print('o: nothing on this Mac has that name');return true}
   if(c==='start'&&a==='shop'){await openAll(mac.run('shop'),id);return true}
-  if((c==='help'||c==='-h')&&!a){print('Try any app, site or folder: vsc atlas, ps, reddit mac apps,\ninvoice in preview, gmail, teams, spotify, find goa, dark, vol 40');return true}
+  if((c==='help'||c==='-h')&&!a){print('Try any app, site or folder: vsc atlas, ps, reddit mac apps,\ninvoice in preview, gmail, teams, spotify, find goa, dark, vol 40, mirror, look colors nord');return true}
   if(c==='apps'){print(SAMPLE.apps.slice(0,24).join(', ')+'…');return true}
   if(SOFT.includes(c)&&!a||HARD.includes(c)||/^(settings|music)$/.test(c)&&rest.length===1){NOTE(t);return true}
   return false};
@@ -163,7 +175,9 @@ const scenes=[
   {t:'invoice march in preview',say:'Part of the file name and the app you want is all it needs.'},
   {t:'gmail, teams, vsc portfolio',say:'A website, an app and a project, all from one line.'},
   {t:'shop',say:'One word opens the editor, starts the server and brings up your tabs.'},
-  {t:'dark',over:'gmail, vsc portfolio',say:'It controls the Mac too: dark mode, volume, Wi-Fi, timers and more.'}];
+  {t:'dark',over:'gmail, vsc portfolio',say:'It controls the Mac too: dark mode, volume, Wi-Fi, timers and more.'},
+  {t:'mirror',say:'Your camera, live, drawn in characters. This is a stand-in face; yours stays on your Mac.'},
+  {t:'look colors dracula',say:'New colours for your whole terminal, straight away. Try nord, gruvbox or aurora too.'}];
 const mark=n=>[...$('picks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
 const icon=()=>{const p=paused||!auto||still.matches;$('play').innerHTML=p?'<svg viewBox="0 0 20 20"><path d="M5 2v16l13-8z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';$('play').setAttribute('aria-label',p?'Play the demo':'Pause the demo')};
 const act=async(text,id)=>{await wait(700,id);box.classList.remove('idle');let v='';for(const c of text){v+=c;setQ(v);heat(words(v));fit();await wait(c===' '?150:75+Math.random()*70,id)}
@@ -173,7 +187,7 @@ const play=(text,say,n)=>{const id=++run;now=n??now;auto=true;paused=false;mac=m
 const scene=n=>play(scenes[n].t,scenes[n].say,n);
 const see=()=>$('demo').scrollIntoView({behavior:still.matches?'auto':'smooth'});
 const tryIt=(t,say)=>{see();const n=scenes.findIndex(s=>s.t===t);n>=0?scene(n):play(t,say||`o ${t}`)};
-const mineNow=()=>{if(!auto)return;run++;auto=false;box.classList.remove('auto','idle');fresh();mac=makeMac(SAMPLE);mark(-1);icon();$('say').textContent='Your turn. This sample Mac has 76 apps, 96 websites and folders all over. Press Enter with nothing typed to browse it.'};
+const mineNow=()=>{if(!auto)return;run++;auto=false;box.classList.remove('auto','idle');fresh();mac=makeMac(SAMPLE);mark(-1);icon();$('say').textContent='Your turn. This sample Mac has 72 apps, 96 websites and folders all over. Press Enter with nothing typed to browse it.'};
 q.onfocus=mineNow;$('term').onclick=e=>{if(!e.target.closest('li')&&!String(getSelection()))q.focus({preventScroll:true})};
 $('mine').onclick=()=>{see();q.focus({preventScroll:true})};
 q.oninput=()=>{sel=0;if(choice)return list();calmTrail();heat(words(q.value))};
@@ -221,6 +235,10 @@ for(let r=0;r<3;r++){const row=el('div','row'),part=nicks.slice(r*third,(r+1)*th
 
 // ---------- what else ----------
 for(const [t,d,say] of [['find goa','Finds any file or folder by name.','Every match on the Mac, ready to open.'],['cd novel','Jumps your terminal to a folder.','No path needed, even on another disk.'],['kill 3000','Stops whatever is stuck on a port, after asking.','It finds what is using the port, asks, then stops it.'],['vol 40','Sets the volume. Wi-Fi and dark mode work too.','Set it without leaving the keyboard.'],['timer 10m tea','Sends a notification when time is up.','Here is what you see ten minutes later.'],['reddit mac apps','Searches a site straight away.','Name the site, then say what to look for.']]){const b=el('button','glass');b.append(el('code','','o '+t),el('span','',d));b.setAttribute('aria-label',`Watch o ${t}. ${d}`);b.onclick=()=>tryIt(t,say);$('cards').append(b)}
+
+// ---------- your terminal ----------
+reflect($('face'),72,30);
+for(const n in SCHEMES){const s=SCHEMES[n],b=el('button','sw');b.style.background='#'+s[0];b.style.color='#'+s[1];const d=el('span');for(const c of s.slice(4,10)){const i=el('i');i.style.background='#'+c;d.append(i)}b.append(el('b','',n),d);b.onclick=()=>tryIt('look colors '+n,`${n}, on the whole terminal at once.`);$('schemes').append(b)}
 
 // prompts as the real themes draw them: [text, colour, background]
 const themes={

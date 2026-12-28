@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "lib"))
 from justopen import cli, core, framework, system  # noqa: E402,F401
 from justopen.registry import COMMANDS  # noqa: E402
 
-STUBS = ("open", "osascript", "pmset", "networksetup", "screencapture", "brew", "mdfind", "say", "trash")
+STUBS = ("open", "osascript", "pmset", "networksetup", "screencapture", "brew", "mdfind", "say", "trash", "launchctl", "lsappinfo", "tmux")
 NO_ACT = ("trash", "emptytrash", "kill", "quit", "restart", "shutdown", "logout", "sleep", "screenoff", "lock", "uninstall")
 
 
@@ -479,6 +479,145 @@ class Picker(Base):
 
     def test_escape_opens_nothing(self):
         self.assertNotIn("would", self.keys(b"calc", b"\x1b"))
+
+
+class Window(Base):
+    """o look, o mirror, o record and friends, in a real terminal."""
+    def tty(self, cmd, *steps, wait=20, env=None):
+        """Run in a terminal; each step is (text to wait for, keys to send). Returns all output and the exit code."""
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(self.home)
+            os.execvpe(cmd[0], cmd, {**self.env, "COLORTERM": "truecolor", "SHELL": "/bin/sh", **(env or {})})
+        seen, steps = b"", list(steps)
+        end = time.time() + wait
+        while time.time() < end:
+            if select.select([fd], [], [], 0.05)[0]:
+                try:
+                    data = os.read(fd, 65536)
+                except OSError:
+                    data = b""
+                if not data:
+                    break
+                seen += data
+            if steps and steps[0][0].encode() in seen:
+                os.write(fd, steps.pop(0)[1])
+                time.sleep(0.2)
+        else:
+            os.kill(pid, 9)
+        code = os.waitpid(pid, 0)[1]
+        self.assertFalse(steps, f"never saw {steps[:1]} in {seen[-400:]}")
+        return seen.decode(errors="replace"), code
+
+    def look(self, *args):
+        text, code = self.tty([str(ROOT / "bin/o"), "look", *args])
+        self.assertEqual(code, 0, text)
+        return text
+
+    def test_colors(self):
+        self.assertIn("\033]11;#282a36\007", self.look("colors", "dracula"))
+        self.assertIn("dracula", self.o("look", ok=True))
+        new_window = self.tty(["zsh", "-c", f"O_CONFIG={self.config}; . {ROOT}/shell/look.sh"])[0]
+        self.assertIn("\033]4;1;#ff5555\007", new_window)
+        self.assertEqual("", self.zsh(f"O_CONFIG={self.config}; . {ROOT}/shell/look.sh")[0])  # not into a pipe
+        self.look("colors", "github-light", "nord")
+        self.assertTrue((self.config / "look/colors.dark").exists())
+        self.assertIn("\033]111\007", self.look("colors", "off"))
+        self.assertFalse(list((self.config / "look").glob("colors*")))
+        self.assertIn("no colours called", self.o("look", "colors", "zzz", ok=False))
+        from justopen.look import SCHEMES
+        for name, s in SCHEMES.items():
+            self.assertEqual(19, len([c for c in s if re.fullmatch("[0-9a-f]{6}", c)]), name)
+
+    def test_colour_files_from_elsewhere(self):
+        import plistlib
+        lines = ["background = #101010", "foreground = eeeeee"] + [f"palette = {i}=#0000{i:02x}" for i in range(16)]
+        (self.home / "a theme").write_text("\n".join(lines))
+        self.assertIn("]4;15;#00000f", self.look("colors", "a theme"))
+        c = {"Red Component": 1.0, "Green Component": 0.5, "Blue Component": 0}
+        keys = ["Background Color", "Foreground Color"] + [f"Ansi {i} Color" for i in range(16)]
+        (self.home / "b.itermcolors").write_bytes(plistlib.dumps({k: c for k in keys}))
+        self.assertIn("]11;#ff8000", self.look("colors", "b.itermcolors"))
+        (self.home / "c").write_text("hello")
+        self.assertIn("not a colour scheme", self.o("look", "colors", "c", ok=False))
+
+    def test_cursor_notify_and_start(self):
+        self.assertIn("\033[6 q", self.look("cursor", "bar", "steady"))
+        self.assertIn("bar steady", self.o("look", ok=True))
+        self.o("look", "cursor", "round", ok=False)
+        self.o("look", "notify", "2m", ok=True)
+        self.assertEqual("120", (self.config / "look/notify").read_text())
+        self.o("look", "notify", "soon", ok=False)
+        self.o("look", "start", "last", ok=True)
+        there = self.folder("there")
+        (self.config / "look/last").write_text(f"{there}\n")
+        for shell in ("zsh", "bash"):
+            r = subprocess.run([shell, "-c", f'unset SHLVL; O_CONFIG={self.config}; SHLVL=1; . {ROOT}/shell/look.sh; pwd'],
+                               env=self.env, cwd=self.home, capture_output=True, text=True)
+            self.assertEqual(str(there), r.stdout.strip(), r.stderr)
+        self.assertIn("Apple's Terminal", self.o("look", "font", "14", ok=False))
+        self.assertIn("look has no", self.o("look", "wobble", ok=False))
+
+    def test_a_long_command_sends_a_notification(self):
+        self.o("setup", "zsh", ok=True)
+        self.o("look", "notify", "1s", ok=True)
+        self.o("look", "cursor", "bar", ok=True)
+        text, _ = self.tty(["zsh", "-i"], ("133;A", b"sleep 1.3; false\r"), ("133;D;1", b"exit\r"))
+        self.assertIn("\033[5 q", text)
+        end = time.time() + 5
+        while "sleep" not in self.called() and time.time() < end:
+            time.sleep(0.1)
+        self.assertRegex(self.called(), r"display notification.* Failed after 1s sleep")
+
+    def test_hotkey(self):
+        app = {"__CFBundleIdentifier": "com.example.term"}
+        self.assertIn("don't know the key", self.o("look", "hotkey", "ctrl+zz", ok=False, env=app))
+        self.assertIn("use a key with", self.o("look", "hotkey", "a", ok=False, env=app))
+        plist = self.home / "Library/LaunchAgents/dev.justopen.hotkey.plist"
+        self.assertFalse(plist.exists())
+        self.o("look", "hotkey", "ctrl+opt+cmd+shift+f9", ok=True, env=app)
+        self.assertIn("com.example.term", plist.read_text())
+        self.assertIn("launchctl bootstrap", self.called())
+        self.assertIn("brings Terminal up", self.o("look", "hotkey", "ctrl+opt+cmd+shift+f9", "terminal", ok=True, env=app))
+        self.assertIn("com.apple.Terminal", plist.read_text())
+        self.assertIn("no app called", self.o("look", "hotkey", "ctrl+opt+cmd+shift+f9", "zzqqxx", ok=False, env=app))
+        self.o("look", "hotkey", "off", ok=True)
+        self.assertFalse(plist.exists())
+
+    def test_mirror_and_pictures(self):
+        (self.home / "Desktop").mkdir()
+        text, code = self.tty([str(ROOT / "bin/o"), "mirror", "ascii"], ("q quit", b"s"), ("saved", b"x"), ("letters: 0 and 1", b"c"), ("color: blocks", b"q"),
+                              wait=120, env={"O_MIRROR_TEST": "1"})  # a drawn face; tests never touch the camera
+        self.assertEqual(code, 0, text[-300:])
+        self.assertTrue(text.rstrip().endswith("\033[?1049l"))
+        self.assertGreater(len(next((self.home / "Desktop").glob("mirror *.txt")).read_text().splitlines()), 10)
+        text, _ = self.tty([str(ROOT / "bin/o"), "mirror", "ascii"], ("space freeze", b""), ("\033[?2026l\033[?2026h", b"q"),
+                           env={"O_MIRROR_TEST": "dark"})  # a dim, grainy room still uses the whole range
+        self.assertGreater(len(re.findall(r"[*#MW&8%B@$]", text)), 500)
+        text, _ = self.tty([str(ROOT / "bin/o"), "mirror", "blue", "MISS", "YOU"], ("letters: words", b"q"), env={"O_MIRROR_TEST": "1"})
+        self.assertIn("MISS YOU", re.sub(r"\033\[[\d;]*m", "", text))
+        self.assertIn("needs a terminal", self.o("mirror", ok=False))
+        self.assertIn("▀", self.o("show", "/System/Library/CoreServices/DefaultDesktop.heic", ok=True)
+                      if os.path.exists("/System/Library/CoreServices/DefaultDesktop.heic") else "▀")
+        self.assertIn("not a picture", self.o("show", str(ROOT / "README.md"), ok=False))
+        self.assertIn("iPhone Mirroring" if os.path.exists("/System/Applications/iPhone Mirroring.app") else "",
+                      self.o("-n", "iphone", "mirroring"))
+
+    def test_record_and_replay(self):
+        text, _ = self.tty([str(ROOT / "bin/o"), "record", "demo"], ("$ ", b"echo he''llo\r"), ("hello", b"exit\r"))
+        self.assertIn("Saved", text)
+        tape = self.config / "recordings/demo"
+        self.assertEqual(0o600, tape.stat().st_mode & 0o777)
+        self.assertIn("hello", self.tty([str(ROOT / "bin/o"), "replay", "demo"])[0])
+        self.assertIn("demo", self.o("replay", ok=True))
+        self.o("replay", "nope", ok=False)
+        self.assertIn("letters", self.o("record", "../x", ok=False))
+
+    def test_split(self):
+        self.tty([str(ROOT / "bin/o"), "split", "down"])
+        self.assertIn("split-window -v -c", self.called())
+        self.o("split", ok=True, env={"TMUX": "x"})
+        self.assertIn(f"tmux split-window -h -c {self.home}", self.called())
 
 
 class Keys(Base):
