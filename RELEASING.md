@@ -4,7 +4,8 @@
 
 1. **Repository name.** GitHub → Settings → rename the repository to `justopen`, then:
    `git remote set-url origin https://github.com/bored-apes/justopen.git`
-2. **Website.** GitHub → Settings → Pages → Source: **GitHub Actions**. Then Actions → website → Run workflow.
+2. **Website.** justopen.dev runs on Hostinger. Upload everything in `site/`, with the hidden `.htaccess`,
+   and `tools/install.sh` as `install.sh`, to the site's `public_html`. Visitor numbers: hPanel → justopen.dev → Analytics.
 3. **Private reports.** GitHub → Settings → Advanced Security → turn on private vulnerability reporting.
 4. **npm, first time by hand.** `npm login`, then `npm publish --access public`.
    The name is `justopen` everywhere: npm refused the first one, `just-o`, as too similar to `justo`.
@@ -21,3 +22,5 @@ Homebrew needs no account: the formula lives in this repository and the release 
 3. `git push origin main v1.0.1`
 
 The `release` workflow tests it, then publishes the GitHub release, the Homebrew formula and the npm package.
+
+The website is separate: when `site/` or `tools/install.sh` changes, upload the changed files to Hostinger.
