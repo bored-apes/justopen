@@ -6,17 +6,20 @@ on:
   workflow_call:
 permissions:
   contents: read
+# a newer push replaces the checks of an older one, but never those of a release
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 jobs:
-  test:
+  # One job on purpose: GitHub is often short of Macs, and each job has to wait for its own.
+  # A "release: ..." commit is checked by its tag, so it doesn't ask for a second Mac here.
+  mac:
+    if: github.ref_type == 'tag' || !startsWith(github.event.head_commit.message, 'release:')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
-      - run: /usr/bin/python3 -m unittest discover -v tests
-
-  install:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v5
+      - name: Tests
+        run: /usr/bin/python3 -m unittest discover -v tests
       - name: npm
         run: |
           npm install -g "./$(npm pack --silent)"
