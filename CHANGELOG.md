@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The first `o mirror` now says that getting ready can take a minute
+
 ## 1.2.0
 
 - New: `o mirror` shows you live from your camera, drawn in characters, in six colour styles or with your own words

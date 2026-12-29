@@ -67,7 +67,7 @@ def helper():
         return str(tool)
     if not shutil.which("swiftc") or not out("xcode-select", "-p"):
         sys.exit("o: this needs Apple's command line tools. Run: xcode-select --install")
-    print("Getting this ready, only the first time...", file=sys.stderr)
+    print("Getting this ready. Only the first time, and it can take a minute...", file=sys.stderr)
     tool.parent.mkdir(parents=True, exist_ok=True)
     tmp = tool.with_name(f"{tool.name}.{os.getpid()}")
     r = subprocess.run(["swiftc", "-O", "-swift-version", "5", str(src), "-o", str(tmp)], capture_output=True, text=True)
