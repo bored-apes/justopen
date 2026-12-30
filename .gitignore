@@ -5,3 +5,4 @@ __pycache__/
 dist/
 *.tgz
 site/install.sh
+*.zwc

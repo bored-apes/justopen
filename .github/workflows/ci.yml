@@ -38,6 +38,23 @@ jobs:
           brew test local/test/justopen
           o version | grep brew
 
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq zsh tmux xdg-utils
+      - name: Tests
+        run: /usr/bin/python3 -m unittest discover -v tests
+      - name: npm
+        run: |
+          npm install -g "./$(npm pack --silent)"
+          o version | grep npm
+      - name: Installer
+        run: |
+          git checkout -q -B ci
+          SHELL=/bin/zsh O_REMOTE="file://$PWD" O_BRANCH=ci sh tools/install.sh
+          zsh -ic 'o version; alias gst; o doctor'
+
   lint:
     runs-on: ubuntu-latest
     steps:

@@ -3,7 +3,10 @@ import ast, difflib, json, operator, os, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import quote_plus
 
+from . import desktop
 from .names import SITES, nicknamed, squash
+
+ON_MAC = sys.platform == "darwin"
 
 HOME = Path.home()
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,14 +18,15 @@ EDITORS = ["Cursor", "Visual Studio Code", "Zed", "Sublime Text"]
 SERVER_WAIT = 60  # seconds to wait for a dev server to answer
 APP_DIRS = ["/Applications", "/Applications/Utilities", "/System/Applications",
             "/System/Applications/Utilities", str(HOME / "Applications")]
-FILE_ROOTS = [HOME / "Desktop", HOME / "Documents", HOME / "Downloads"]
+FILE_ROOTS = [HOME / "Desktop", HOME / "Documents", HOME / "Downloads"] if ON_MAC else [HOME]
 MAX_DEPTH = 4
 MAX_FILES = 40000
-SKIP = {"node_modules", "__pycache__", "venv", "dist", "build", "Pods", "DerivedData", "target"}
+SKIP = {"node_modules", "__pycache__", "venv", "dist", "build", "Pods", "DerivedData", "target", "snap"}
 BUNDLES = (".app", ".xcodeproj", ".xcworkspace", ".photoslibrary", ".framework", ".bundle")
-# Opening these would run or install something, so show them in Finder instead.
+# Opening these would run or install something, so show where they are instead.
 RUNNABLE = (".app", ".command", ".tool", ".sh", ".pkg", ".mpkg", ".terminal", ".workflow",
-            ".scpt", ".jar", ".py", ".webloc", ".inetloc", ".fileloc", ".mobileconfig")
+            ".scpt", ".jar", ".py", ".webloc", ".inetloc", ".fileloc", ".mobileconfig",
+            ".desktop", ".run", ".appimage", ".deb", ".rpm", ".flatpakref", ".exe", ".msi")
 DEFAULTS = {
     "g": "https://www.google.com/search?q={q}",
     "yt": "https://www.youtube.com/results?search_query={q}",
@@ -56,6 +60,8 @@ def save(path, data):
 
 # ---------- things that can be opened: (kind, name, target) ----------
 def apps():
+    if not ON_MAC:
+        return desktop.apps()
     found = {"Finder": "/System/Library/CoreServices/Finder.app"}
     if os.path.isdir("/System/Cryptexes/App/System/Applications/Safari.app"):
         found["Safari"] = "/System/Cryptexes/App/System/Applications/Safari.app"
@@ -102,11 +108,11 @@ def simple_commands():
 
 
 def spotlight(words, content=False, limit=400):
-    """Search the whole Mac with Spotlight. Everyday files come before system ones."""
+    """Search the whole computer: Spotlight on a Mac, locate or find on Linux. Everyday files come before system ones."""
     q = re.sub(r'([\\"*])', r"\\\1", words)
     query = f'kMDItemTextContent == "{q}"cd' if content else f'kMDItemFSName == "*{q}*"cd'
     try:
-        out = subprocess.run(["mdfind", query], capture_output=True, text=True, timeout=20).stdout
+        out = "\n".join(desktop.find(words, content)) if not ON_MAC else subprocess.run(["mdfind", query], capture_output=True, text=True, timeout=20).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     paths = out.splitlines()
@@ -217,6 +223,18 @@ def shortcut_url(target, words):
     return target.replace("{q}", quote_plus(words))
 
 
+def opens(target, app=None):
+    """The command that opens something, the usual way or with a certain app."""
+    if ON_MAC:
+        return ["open", *(["-a", app[2]] if app else []), target]
+    return desktop.launch(app[2], target) if app else desktop.opener(target)
+
+
+def edits(path):
+    """The command that opens a text file for editing."""
+    return ["open", "-t", str(path)] if ON_MAC else desktop.opener(str(path))
+
+
 class Opener:
     def __init__(self, dry, usage):
         self.dry, self.usage = dry, usage
@@ -225,9 +243,13 @@ class Opener:
         if self.dry:
             print(f"would open: {label}")
             return 0
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode:
-            print(f"o: could not open {label}: {r.stderr.strip()}", file=sys.stderr)
+        if ON_MAC:
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            bad = r.returncode and (r.stderr.strip() or "failed")
+        else:
+            bad = desktop.start(cmd)
+        if bad:
+            print(f"o: could not open {label}: {bad}", file=sys.stderr)
             return 1
         print(f"→ {label}")
         if key:
@@ -237,8 +259,8 @@ class Opener:
 
     def url(self, url, key=None, app=None):
         if app:
-            return self.run(["open", "-a", app[2], url], f"{url} in {app[1]}", key)
-        return self.run(["open", url], url, key)
+            return self.run(opens(url, app), f"{url} in {app[1]}", key)
+        return self.run(opens(url), url, key)
 
     def site(self, name, words="", app=None):
         home, search = SITES[name]
@@ -250,17 +272,22 @@ class Opener:
         path = os.path.abspath(os.path.expanduser(path))
         label = path.replace(str(HOME), "~", 1)
         if app:
-            return self.run(["open", "-a", app[2], path], f"{label} in {app[1]}", path)
-        is_app = path.endswith(".app") and {os.path.dirname(path), os.path.dirname(os.path.dirname(path))} & set(APP_DIRS)
+            return self.run(opens(path, app), f"{label} in {app[1]}", path)
+        if ON_MAC:
+            is_app = path.endswith(".app") and {os.path.dirname(path), os.path.dirname(os.path.dirname(path))} & set(APP_DIRS)
+        else:
+            is_app = path.endswith(".desktop") and any(path.startswith(d + "/") for d in desktop.app_folders())
         runnable = path.lower().endswith(RUNNABLE) or (os.path.isfile(path) and os.access(path, os.X_OK))
         if runnable and not is_app:
+            if not ON_MAC:
+                return self.run(["true"] if self.dry else desktop.reveal(path), f"{label} (shown in its folder, not run)", path)
             return self.run(["open", "-R", path], f"{label} (shown in Finder, not run)", path)
-        return self.run(["open", path], label, path)
+        return self.run(opens(path) if ON_MAC or not is_app else desktop.launch(path), label, path)
 
     def item(self, item, words=""):
         kind, name, target = item
         if kind == "app":
-            return self.run(["open", target], name, target)
+            return self.run(opens(target) if ON_MAC else desktop.launch(target), name, target)
         if kind in ("command", "find"):
             from .cli import main
             return main((["-n"] if self.dry else []) + (["find", target] if kind == "find" else [name]))

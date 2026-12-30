@@ -13,7 +13,7 @@ o() {
     mkcd)   [ -n "$2" ] || { echo 'o: use it like: o mkcd <name>' >&2; return 1; }
             command mkdir -p -- "$2" && builtin cd -- "$2" ;;
     alias)  if [ -n "$2" ]; then builtin alias | command grep -i -- "$2"; else builtin alias; fi ;;
-    reload) exec bash -l ;;
+    reload) if shopt -q login_shell; then exec bash -l; else exec bash; fi ;;
     *)      command o "$@" ;;
   esac
 }

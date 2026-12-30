@@ -1,14 +1,14 @@
 {
   "name": "justopen",
   "version": "1.2.0",
-  "description": "Type o and a few letters to open anything on your Mac: apps, files, sites, whole projects",
-  "keywords": ["cli", "launcher", "macos", "zsh", "bash", "terminal", "productivity", "oh-my-zsh", "dotfiles"],
+  "description": "Type o and a few letters to open anything on your Mac or Linux computer: apps, files, sites, whole projects",
+  "keywords": ["cli", "launcher", "macos", "linux", "zsh", "bash", "terminal", "productivity", "oh-my-zsh", "dotfiles"],
   "homepage": "https://justopen.dev/",
   "bugs": "https://github.com/bored-apes/justopen/issues",
   "repository": { "type": "git", "url": "git+https://github.com/bored-apes/justopen.git" },
   "license": "MIT",
-  "os": ["darwin"],
+  "os": ["darwin", "linux"],
   "bin": { "o": "bin/o", "justopen": "bin/o" },
-  "files": ["bin/", "lib/justopen/*.py", "lib/justopen/helper.swift", "shell/", "plugins/", "themes/", "VERSION", "CHANGELOG.md"],
+  "files": ["bin/", "lib/justopen/*.py", "lib/justopen/helper.swift", "shell/", "plugins/", "themes/", "omz/", "!**/*.zwc", "VERSION", "CHANGELOG.md"],
   "scripts": { "test": "python3 -m unittest discover tests" }
 }

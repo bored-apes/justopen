@@ -1,2 +1,2 @@
-# bi, bs, bu (update and upgrade), bclean
-alias bi='brew install' bs='brew search' bls='brew list' bu='brew update && brew upgrade' bclean='brew cleanup'
+# every Oh My Zsh brew shortcut, plus bls, bclean
+alias bls='brew list' bclean='brew cleanup --prune=all'

@@ -2,12 +2,14 @@
 import glob, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
-from .core import HOME, RUN_DIR, calc, load, match, rank, save, score, spotlight
+from . import desktop
+from .core import HOME, ON_MAC, RUN_DIR, calc, load, match, rank, save, score, spotlight
 from .picker import picker
 from .registry import command
 from .workspaces import running, started_at
 
-FIND, MAC, PROC, TOOLS = "Find and files", "Control the Mac", "Processes and network", "Everyday tools"
+HERE = "this Mac" if ON_MAC else "this computer"
+FIND, MAC, PROC, TOOLS = "Find and files", "Control the Mac" if ON_MAC else "Control the computer", "Processes and network", "Everyday tools"
 
 
 def out(*cmd):
@@ -86,9 +88,9 @@ def choose(ctx, hits, nothing):
     return ctx.do.item(pick) if pick else 0
 
 
-@command("find", "<name>", "find a file or folder by name, anywhere on this Mac", FIND, 1, 99, safe=True)
+@command("find", "<name>", f"find a file or folder by name, anywhere on {HERE}", FIND, 1, 99, safe=True)
 def find(ctx, args):
-    return choose(ctx, spotlight(" ".join(args)), "nothing on this Mac has that name")
+    return choose(ctx, spotlight(" ".join(args)), f"nothing on {HERE} has that name")
 
 
 @command("search", "<words>", "find files that contain these words", FIND, 1, 99, safe=True)
@@ -132,7 +134,7 @@ def protected(path):
     home = os.path.realpath(HOME)
     return (home + "/").startswith(real.rstrip("/") + "/") or \
         real in {os.path.join(home, d) for d in ("Library", "Desktop", "Documents", "Downloads")} or \
-        real.startswith(("/System", "/usr", "/bin", "/sbin", "/Library"))
+        real.startswith(("/System", "/usr", "/bin", "/sbin", "/Library", "/etc", "/lib", "/boot", "/dev", "/proc", "/sys", "/var/lib"))
 
 
 @command("trash", "<files>", "move files to the Trash (you can put them back)", FIND, 1, 9999)
@@ -148,6 +150,11 @@ def trash(ctx, args):
 
 
 def move_to_trash(paths):
+    if not ON_MAC:
+        bad = desktop.trash(paths)
+        if bad:
+            print(f"o: {bad}", file=sys.stderr)
+        return int(bool(bad))
     if os.path.exists("/usr/bin/trash"):
         cmd = ["/usr/bin/trash", *paths]
     else:
@@ -428,7 +435,7 @@ def ip(ctx, args):
     return 0
 
 
-@command("serve", "[port]", "share the current folder at localhost (this Mac only)", PROC, 0, 1)
+@command("serve", "[port]", f"share the current folder at localhost ({HERE} only)", PROC, 0, 1)
 def serve(ctx, args):
     port = args[0] if args else "8080"
     if not port.isdigit():

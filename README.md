@@ -2,7 +2,7 @@
 
 [Website](https://justopen.dev/) · [Changelog](CHANGELOG.md)
 
-Type just `o` and a few letters. Your Mac does the rest.
+Type just `o` and a few letters. Your computer does the rest.
 
 ```
 o                       live picker: type to filter, arrows, Enter
@@ -14,7 +14,7 @@ o safari gmail          open a page in a certain browser
 o gmail, teams, vsc     open several things at once
 o github.com            any address works     o 3000   open localhost:3000
 o portfolio             open a project: editor + dev server + browser tabs
-o find invoice          find a file anywhere on this Mac
+o find invoice          find a file anywhere on this computer
 o kill 3000             stop whatever is on port 3000
 o cd proj               jump to a folder by part of its name
 ```
@@ -26,7 +26,7 @@ Small typos are fine (`o yutube`), and when you pick something from the list, o 
 
 ## Install
 
-macOS, with zsh or bash. Pick one:
+macOS or Linux, with zsh or bash. On Linux you need `git`, `python3` and, for the full shell, `zsh`. Pick one:
 
 **Homebrew**
 
@@ -52,24 +52,41 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/bored-apes/justopen/main/t
 Then open a new terminal window and type `o`. `o setup` adds three lines to your `.zshrc` (or `.bash_profile`), after
 saving a backup. `o update` updates it, whichever way you installed it.
 
-**Already use Oh My Zsh?** o notices, keeps your theme and plugins, and only adds itself on top.
+## Coming from Oh My Zsh
+
+```sh
+o switch
+```
+
+That is all. Your `plugins=(...)`, `ZSH_THEME`, custom folder, aliases, keys and even the `omz` command keep working: every
+Oh My Zsh plugin and theme is built in, 397 plugins and 162 themes with ours. One line in `.zshrc` changes, a backup is
+saved, and `o switch back` undoes it. Without `o switch`, o leaves Oh My Zsh alone and only adds itself on top.
+
+What you get on top of what you know:
+
+- a window that opens faster, and a prompt that never waits for git
+- new tools get Tab completion in the next window, without deleting any cache
+- `o plugin find aws`, `o plugin info git` and `o plugin load docker` to search, read about and try plugins
+- `tips`, a plugin that tells you when there is a shorter way to type what you just typed
+- and everything `o` opens
 
 ## Make it yours
 
 | | |
 |---|---|
-| `o plugin list` | see plugins; `o plugin enable docker` turns one on |
-| `o plugin enable omz/kubectl` | use an [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) plugin |
-| `o plugin add zsh-users/zsh-autosuggestions` | add a plugin from GitHub |
-| `o theme preview` | see the themes; `o theme set neon` picks one |
-| `o theme set omz/agnoster` | use an Oh My Zsh theme |
+| `o plugin list` | see plugins; `o plugin list all` shows all 397, `o plugin find aws` searches them |
+| `o plugin info git` | what a plugin does, with every shortcut |
+| `o plugin enable docker` | turn one on; `o plugin load docker` tries it in this window only |
+| `o plugin add someone/their-plugin` | add a plugin from GitHub |
+| `o theme preview` | see the themes; `o theme preview all` shows all 162 |
+| `o theme set neon` | pick one; `o theme use neon` tries it in this window only |
 | `o add docs "https://docs.example.com/search?q={q}"` | make a search shortcut: `o docs login` |
 | `o add e "sublime text"` | give an app your own short name: `o e portfolio` |
 | `o start <project>` | set up a workspace; after that, just `o <project>` |
 | `o new deploy` | write your own command: `o deploy` |
 | `o update auto` | keep o up to date by itself |
 
-If you use Oh My Zsh plugins without having Oh My Zsh, o downloads it once and uses it as a library.
+A plugin or theme that both have, like `clean`, is ours by that name and theirs as `omz/clean`.
 
 Your files live in `~/.config/o`: extra shell settings in `custom/*.zsh`, themes in `themes/`, plugins in `plugins/`,
 commands in `commands/`. Updates never touch them.
@@ -98,6 +115,9 @@ These work in the terminal you already use:
 Add `off` to undo a setting: `o look colors off`. In zsh, o also marks where each command starts, so terminals that support
 it can jump from prompt to prompt. See-through windows, blur and drawing speed belong to the terminal app itself.
 
+On Linux the same commands use what your desktop has: `xdg-open`, `plocate`, `notify-send`, `playerctl`, `nmcli` and so on, and
+say which one is missing. `o mirror`, the hotkey and the font setting are for the Mac so far, and `o show` uses `chafa`.
+
 ### Writing a theme
 
 A theme is a `<name>.zsh-theme` file that sets `PROMPT`. You can use `$O_GIT` (branch), `$O_GIT_DIRTY` (`*`),
@@ -106,9 +126,9 @@ Inside `${...}` write colours as `$o_fg[red]` and `$o_bg[blue]`: `${O_GIT:+ $o_f
 
 ## What it can and can't touch
 
-- o runs as you. It never asks for your password. Only the `flushdns` helper in the `mac` plugin uses `sudo`.
+- o runs as you. It never asks for your password. Only plugins you turn on (like `flushdns` in `mac`) and `o install` on Linux use `sudo`.
 - Restart, shut down, log out, stopping processes and emptying the Trash ask first. `o trash` can be undone.
-- A guess never runs anything: scripts and installers are shown in Finder, and commands need their exact name.
+- A guess never runs anything: scripts and installers are shown in their folder, and commands need their exact name.
 - macOS asks for permission the first time o controls another app. To search protected folders, give your terminal
   Full Disk Access (`o settings privacy`).
 - The mirror uses the camera only while it is open. Pictures stay on this Mac, and `s` saves text, not a photo.
@@ -126,4 +146,5 @@ Inside `${...}` write colours as `$o_fg[red]` and `$o_bg[blue]`: `${O_GIT:+ $o_f
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). No dependencies: the Python that ships with Apple's tools (3.9+) and zsh.
 
-MIT license. Not affiliated with Oh My Zsh.
+MIT license. The plugins and themes in [omz/](omz/README.md) were written by the contributors of
+[Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) and others, and are included under their licenses. Not affiliated with Oh My Zsh.

@@ -1,0 +1,381 @@
+1password	This plugin adds 1Password functionality to oh-my-zsh.
+alias-finder	This plugin searches the defined aliases and outputs any that match the command inputted. This makes learning new aliases easier.
+aliases	With lots of 3rd-party amazing aliases installed, this plugin helps list the shortcuts that are currently available based on the plugins you have enabled.
+ansible	The ansible plugin adds several aliases for useful ansible commands and aliases.
+ant	This plugin provides completion for Ant.
+apache2-macports	Enables aliases to control a local Apache2 installed via MacPorts.
+appsignal-cli	This plugin adds aliases, guard rails and completion for the
+arcanist	This plugin adds many useful aliases for arcanist.
+archlinux	This plugin adds some aliases and functions to work with Arch Linux.
+arduino-cli	This plugin adds completion for the arduino-cli tool.
+argocd	This plugin adds completion for the Argo CD CLI.
+asdf	Adds integration with asdf, the extendable version manager, with support for Ruby, Node.js, Elixir, Erlang and more.
+autoenv	This plugin loads the Autoenv.
+autojump	This plugin loads the autojump navigation tool.
+autopep8	This plugin adds completion for autopep8, a tool that automatically formats Python code to conform to the PEP 8 style guide.
+aws	This plugin provides completion support for awscli v2 and a few utilities to manage AWS profiles/regions and display them in the prompt.
+azure	This plugin provides completion support for azure cli and a few utilities to manage azure subscriptions and display them in the prompt.
+battery	This plugin adds some functions you can use to display battery information in your custom theme.
+bazel	This plugin adds completion and aliases for bazel, an open-source build and test tool that scalably supports multi-language and multi-platform projects.
+bbedit	Plugin for BBEdit, an HTML and text editor for Mac OS X
+bedtools	This plugin adds support for the bedtools suite:
+bgnotify	cross-platform background notifications for long running commands! Supports OSX and Linux.
+bitwarden	This plugin adds Zsh completions for whichever Bitwarden CLIs are installed:
+bower	This plugin adds completion for Bower and a few useful aliases for common Bower commands.
+branch	This plugin displays the current Git or Mercurial branch, fast. If in a Mercurial repository, also display the current bookmark, if present.
+brew	The plugin adds several aliases for common brew commands.
+bridgetown	This plugin adds aliases for common Bridgetown commands.
+buf	This plugin adds completion for Buf CLI, a tool working with Protocol Buffers.
+bun	This plugin sets up completion for Bun.
+bundler	This plugin adds completion for basic bundler commands, as well as aliases and helper functions for an easier experience with bundler.
+cabal	This plugin provides completion for Cabal, a build tool for Haskell. It also provides a function cabal_sandbox_info that prints whether the current working dire
+cake	This plugin provides completion for CakePHP.
+cakephp3	The plugin adds aliases and autocompletion for cakephp3.
+capistrano	This plugin provides completion for Capistrano.
+cask	automate the package development cycle; development, dependencies, testing, building, packaging and more.
+catimg	Plugin for displaying images on the terminal using the catimg.sh script provided by
+cdk	This plugin provides aliases and autocompletion for the AWS Cloud Development Kit (CDK) CLI.
+celery	This plugin provides completion for Celery.
+charm	This plugin adds completion for the charm CLI.
+chezmoi	This chezmoi plugin sets up completion for chezmoi.
+chruby	This plugin loads chruby, a tool that changes the current Ruby version, and completion and a prompt function to display the Ruby version.
+chucknorris	Fortunes plugin for Chuck Norris for Oh My Zsh. Perfectly suitable as MOTD.
+cloudfoundry	This plugin is intended to offer a few simple aliases for regular users of the Cloud Foundry Cli. Most are just simple aliases that will save a bit of typing. O
+codeclimate	This plugin adds autocompletion for the codeclimate CLI.
+codex	This codex plugin sets up completion for codex.
+coffee	This plugin provides aliases for quickly compiling and previewing your coffeescript code.
+colemak	This plugin remaps keys in zsh's vi-style navigation mode for a Colemak keyboard layout, to match the QWERTY position:
+colored-man-pages	This plugin adds colors to man pages.
+colorize	With this plugin you can syntax-highlight file contents of over 300 supported languages and other text formats.
+command-not-found	This plugin uses the command-not-found package for zsh to provide suggested packages to be installed if a command cannot be found.
+common-aliases	This plugin creates helpful shortcut aliases for many commonly used commands.
+compleat	This plugin looks for compleat and loads its completion.
+composer	This plugin provides completion for composer, as well as aliases for frequent composer commands. It also adds Composer's global binaries to the PATH, using Comp
+conda-env	The plugin displays information of the created virtual container of conda and allows background theming.
+conda	The conda plugin provides aliases and completion for conda, usually installed via anaconda or miniconda.
+copybuffer	This plugin adds the ctrl-o keyboard shortcut to copy the current text in the command line to the system clipboard.
+copyfile	Puts the contents of a file in your system clipboard so you can paste it anywhere.
+copypath	Copies the path of given directory or file to the system clipboard.
+cp	This plugin defines a cpv function that uses rsync so that you get the features and security of this command.
+cpanm	This plugin provides completion for Cpanm (docs).
+dash	This plugin adds command line functionality for Dash, an API Documentation Browser for macOS. This plugin requires Dash to be installed to work.
+dbt	The dbt plugin adds several aliases for useful dbt commands and
+debian	This plugin provides Debian-related aliases and functions for zsh.
+deno	This plugin sets up completion and aliases for Deno.
+dircycle	Plugin for cycling through the directory stack
+direnv	This plugin creates the Direnv hook.
+dirhistory	This plugin adds keyboard shortcuts for navigating directory history and hierarchy.
+dirpersist	This plugin keeps a running tally of the previous 20 unique directories in the $HOME/.zdirs file.
+dnf	This plugin makes dnf usage easier by adding aliases for the most common commands.
+dnote	This plugin adds auto-completion for Dnote, a simple command line notebook.
+docker-compose	This plugin provides completion for docker-compose as well as some aliases for frequent docker-compose commands.
+docker	This plugin adds auto-completion and aliases for docker.
+doctl	This plugin provides completion for Doctl.
+dotenv	Automatically load your project ENV variables from .env file when you cd into project root directory.
+dotnet	This plugin provides completion and useful aliases for .NET CLI.
+droplr	Use Droplr from the command line to upload files and shorten links. It needs to have Droplr.app installed and logged in. MacOS only.
+drush	This plugin adds aliases and functions for Drush, a command-line shell and Unix scripting interface for Drupal. It also adds completion for the drush command.
+eecms	This plugin adds auto-completion of console commands for eecms.
+emacs	This plugin utilizes the Emacs daemon capability, allowing the user to quickly open frames, whether they are opened in a terminal via a ssh connection, or X fra
+ember-cli	This plugin adds completion and aliases for using ember-cli.
+emoji-clock	The plugin displays current time as an emoji symbol with half hour accuracy.
+emoji	Support for conveniently working with Unicode emoji in Zsh.
+emotty	This plugin returns an emoji for the current $TTY number so it can be used in a prompt.
+encode64	Alias plugin for encoding or decoding using base64 command.
+extract	This plugin defines a function called extract that extracts the archive file you pass it, and it supports a wide variety of archive filetypes.
+eza	This provides aliases that invoke the eza utility rather than ls
+fabric	This plugin provides completion for Fabric.
+fancy-ctrl-z	Allows pressing Ctrl-Z again to switch back to a background job.
+fasd	To use it, add fasd to the plugins array in your zshrc file:
+fastfile	This plugin adds a way to reference certain files or folders used frequently using a global alias or shortcut.
+fbterm	This plugin automatically starts fbterm if on a real TTY (/dev/tty).
+firewalld	This plugin adds some aliases and functions for FirewallD using the firewalld-cmd command. To use it, add firewalld to your plugins array.
+fizzy	This plugin adds completion for the Fizzy CLI (fizzy).
+flutter	The Flutter plugin provides completion and useful aliases
+fluxcd	This plugin adds completion for FluxCD, an open and extensible continuous delivery solution for Kubernetes. Powered by GitOps Toolkit.
+fnm	This plugin adds autocompletion for fnm - a Node.js version manager.
+fnox	Adds shell integration and completions for fnox, a tool for provider-agnostic secret injection.
+foot	This plugin adds shell integration for foot, a fast, lightweight and minimalistic Wayland terminal emulator.
+forklift	Plugin for ForkLift, an FTP application for OS X.
+fossil	This plugin adds completion support and prompt for fossil repositories.
+frontend-search	Open your ~/.zshrc file and enable the frontend-search plugin:
+fzf	This plugin tries to find junegunn's fzf based on where it's been installed, and enables its fuzzy auto-completion and key bindings.
+gas	This plugin adds autocompletion for the gas command, a utility to manage Git authors.
+gatsby	Adds autocomplete options for all gatsby commands.
+gcloud	This plugin provides completion support for the
+gcx	This plugin adds completion for the Grafana CLI (gcx).
+geeknote	This plugin provides autocompletion for Geeknote and an alias for geeknote called gn.
+gem	This plugin adds completions and aliases for Gem. The completions include the common gem subcommands as well as the installed gems in the current directory.
+genpass	This plugin provides three unique password generators for ZSH. Each generator has at least a 128-bit security margin and generates passwords from the cryptograp
+gh	This plugin adds completion for the GitHub CLI.
+git-auto-fetch	Automatically fetches all changes from all remotes while you are working in a git-initialized directory.
+git-commit	The git-commit plugin adds several git subcommands for
+git-escape-magic	This plugin is copied from the original at https://github.com/knu/zsh-git-escape-magic. All credit for the functionality enabled by this plugin should go to @kn
+git-extras	This plugin provides completion definitions for some of the commands defined by git-extras, which must already be installed.
+git-flow-avh	This plugin adds completion for the git-flow (AVH Edition).
+git-flow	This plugin adds completion and aliases for the git-flow command.
+git-hubflow	This plugin adds completion for HubFlow (GitFlow for GitHub), as well as some aliases for common commands. HubFlow is a git extension to make it easy to use Git
+git-lfs	The git lfs plugin provides aliases and functions for git-lfs.
+git-prompt	A zsh prompt that displays information about the current git repository. In particular:
+git	The git plugin provides many aliases and a few useful functions.
+gitfast	This plugin adds completion for Git, using the zsh completion from git.git folks, which is much faster than the official one from zsh. A lot of zsh-specific fea
+github	The plugin provides compatibility for existing hub users by:
+gitignore	This plugin enables you to use gitignore.io from the command line. You need an active internet connection to fetch templates. The plugin uses the gitignore.io C
+glab	This plugin adds completion for the GitLab CLI.
+glassfish	The glassfish plugin adds completion for the asadmin utility, a command to manage
+globalias	Expands all glob expressions, subcommands and aliases (including global).
+gnu-utils	This plugin binds GNU coreutils to their default names, so that you don't have to call them using their prefixed name, which starts with g. This is useful in sy
+golang	This plugin adds completion for the Go Programming Language, as well as some aliases for common Golang commands.
+gpg-agent	Applies some fixes for some common issues encountered with GPG's gpg-agent.
+gradle	This plugin adds completions and aliases for Gradle.
+grails	This plugin adds completion for the Grails 2 CLI
+grc	This plugin adds wrappers for commands supported by Generic Colouriser:
+grunt	This plugin adds completions for grunt.
+gulp	This plugin adds autocompletion for your gulp tasks. It grabs all available tasks from the gulpfile.js in the current directory.
+hanami	This plugin adds convenient aliases to work with Hanami via console.
+hasura	This plugin adds completion for the Hasura CLI.
+hcloud	This plugin adds completion for the Hetzner Cloud CLI, as well as some aliases for common hcloud commands.
+helm	This plugin adds completion and aliases for Helm, the Kubernetes package manager.
+herdr	This plugin adds completion, aliases, an interactive session picker and a prompt function for herdr, the runtime your coding agents live on. herdr keeps agent t
+hermes	This plugin adds completions for the Hermes AI agent.
+heroku-alias	Full alias list for Heroku CLI.
+heroku	This plugin provides completion for the Heroku CLI.
+history-substring-search	This is a clean-room implementation of the Fish shell's history search feature, where you can type in any part of any command from history and then press chosen
+history	Provides a couple of convenient aliases for using the history command to examine your command line history.
+hitchhiker	This plugin adds quotes from The Hitchhiker's Guide to the Galaxy, from Douglas Adams.
+hitokoto	Displays a random quote taken from hitokoto.cn
+homestead	This plugin provides completion for Homestead.
+httpie	This plugin adds completion for HTTPie, a command line HTTP client, a friendlier cURL replacement.
+invoke	This plugin adds completion for invoke.
+ionic	This plugin adds completion for the Ionic CLI, as well as some aliases for common Ionic commands.
+ipfs	zsh completion plugin for The InterPlanetary File System (IPFS)
+isodate	This plugin adds completion for the ISO 8601, as well as some aliases for common Date commands.
+istioctl	The istioctl tool is a configuration command line utility that allows service operators to debug and diagnose their Istio service mesh deployments.
+iterm2	This plugin adds a few functions that are useful when using iTerm2.
+jake-node	This plugin provides completion for Jake.
+jenv	and pyenv.
+jfrog	This plugin provides completion for JFrog CLI.
+jhbuild	This plugin adds some JHBuild aliases.
+jira	This plugin provides command line tools for interacting with Atlassian's JIRA bug tracking software.
+jj	This plugin provides autocompletion for jj.
+jruby	This plugin adds aliases for JRuby.
+jsontools	Handy command line tools for dealing with json data.
+juju	This plugin provides useful aliases and functions for juju (for TAB completion, refer to the official repo).
+jump	This plugin allows to easily jump around the file system by manually adding marks.
+k9s	This plugin adds completion support for the k9s.
+kamal	This plugin provides completion for Kamal as well as some aliases for frequent Kamal commands.
+kate	This plugin adds aliases for the Kate editor.
+keychain	This plugin starts automatically keychain to set up and load whichever credentials you want for both gpg and ssh connections.
+kind	This plugin adds completion for the Kind tool, as well as a few aliases for easier use.
+kitchen	This plugin adds completion support for the Test Kitchen.
+kitty	This plugin adds a few aliases and functions that are useful for users of the Kitty terminal.
+kn	This plugin provides autocompletion for kn operations.
+knife	This plugin adds completion for knife, a command-line tool to interact with Chef, a platform to automate and manage infrastructure via code.
+knife_ssh	This plugin adds a knife_ssh function as well as completion for it, to allow connecting via ssh to servers managed with Chef.
+kompose	This plugin provides completion for kompose, to migrate from docker compose to Kubernetes resource definitions.
+kops	This plugin provides completion for kops (Kubernetes Operations), the command line interface to get a production grade Kubernetes cluster up and running.
+kube-ps1	A script that lets you add the current Kubernetes context and namespace configured on kubectl to your Bash, Zsh, or Fish prompt.
+kubectl	This plugin adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands.
+kubectx	This plugins adds kubectx_prompt_info() function. It shows name of the active kubectl context (kubectl config current-context).
+lando	This plugin adds aliases for using various languages and frameworks with Lando for Docker. It will only run within lando-driven project directories.
+laravel	This plugin adds aliases and autocompletion for Laravel Artisan and Bob command-line interfaces.
+laravel4	This plugin is deprecated. Use the laravel plugin instead:
+laravel5	This plugin is deprecated. Use the laravel plugin instead:
+last-working-dir	Keeps track of the last used working directory and automatically jumps into it for new shells, unless the starting directory is not $HOME.
+lein	This plugin adds completions for the Leiningen Clojure build tool.
+lighthouse	This plugin adds commands to manage Lighthouse.
+localstack	CLI support for LOCALSTACK interaction
+logcli	This plugin adds completion for Grafana Loki's logcli.
+lol	Plugin for adding catspeak aliases, because why not.
+lpass	This plugin adds completion for LastPass CLI lpass.
+lxd	This plugin provides completion for lxd, as well as aliases for frequent lxc commands.
+macos	This plugin provides a few utilities to make it more enjoyable on macOS (previously named OSX).
+macports	This plugin adds completion for the package manager Macports, as well as some aliases for common Macports commands.
+magic-enter	This plugin makes your enter key magical, by binding commonly used commands to it.
+man	This plugin adds a shortcut to insert man before the previous command.
+marked2	Plugin for Marked 2, a previewer for Markdown files on Mac OS X
+marktext	Plugin for MarkText, a previewer for Markdown files on Mac OS X
+mercurial	This plugin adds some handy aliases for using Mercurial as well as a few utility and prompt functions that can be used in a theme.
+meteor	The meteor plugin provides many
+microk8s	This plugin provides completion and useful aliases for MicroK8s.
+minikube	This plugin provides completion for minikube.
+mise	Adds integration with mise (formerly rtx), a runtime executor compatible with npm, nodenv, pyenv, etc. mise is written in rust and is very fast. 20x-200x faster
+mix-fast	Fast mix autocompletion plugin.
+mix	This plugin adds completions for the Elixir's Mix build tool.
+molecule	This plugin adds aliases and completion for Molecule, the project designed to aid in the development and testing of Ansible roles..
+mongo-atlas	This plugin adds completion for Atlas a command line interface built specifically for MongoDB Atlas.
+mongocli	The plugin adds several aliases for common mongocli commands.
+mosh	This plugin allows SSH tab completion for mosh hostnames.
+multipass	This plugin provides completion for multipass, as well as aliases for multipass commands.
+mvn	The mvn plugin provides many useful aliases as well as completion for the Apache Maven command (mvn).
+mysql-macports	This plugin adds aliases for some of the commonly used MySQL commands when installed using MacPorts on macOS.
+n98-magerun	The swiss army knife for Magento developers, sysadmins and devops. The tool provides a huge set of well tested command line commands which save hours of work ti
+nanoc	This plugin adds some aliases and autocompletion for common Nanoc commands.
+nats	This plugin adds completion for several tools from NATS.
+nestjs	This plugin provides aliases for common NestJS CLI commands.
+ng	This plugin adds autocompletion support for Angular's CLI (named ng).
+ngrok	This plugin adds completion for the ngrok CLI.
+nmap	Adds some useful aliases for Nmap similar to the profiles in zenmap.
+node	This plugin adds node-docs function that opens specific section in Node.js documentation (depending on the installed version).
+nodenv	The primary job of this plugin is to provide nodenv_prompt_info which can be added to your theme to include Node version information into your prompt.
+nomad	The nomad plugin provides a simple autocompletion for Nomad, a tool from Hashicorp for easily deploy applications at any scale.
+npm	The npm plugin provides completion as well as adding many useful aliases.
+nvm	This plugin adds autocompletions for nvm — a Node.js version manager. It also automatically sources nvm, so you don't need to do it manually in your .zshrc.
+oc	This plugin provides autocompletion for OC commands, building, managing and updating operations.
+octozen	Displays a zen quote from GitHub's Octocat on start up.
+ollama	This plugin adds completion for Ollama, the tool for running large language models locally.
+opencode	This plugin adds completion and aliases for the OpenCode CLI.
+opentofu	Plugin for OpenTofu, a fork of Terraform that is open-source, community-driven, and managed by the Linux Foundation. It adds completion for tofu command, as wel
+operator-sdk	To use it, add operator-sdk to the plugins array of your zshrc file:
+otp	This plugin allows you to create one-time passwords using oathtool, able to replace MFA devices. The oathtool key is kept in a GPG-encrypted file so the codes c
+pass-cli	This plugin adds completions for Proton Pass CLI.
+pass	This plugin provides completion for the pass password manager.
+paver	This plugin adds completion for the paver command-line tool of Paver.
+pep8	This plugin adds completion for pep8, a tool to check your Python code against some of the style conventions in PEP 8.
+per-directory-history	This plugin adds per-directory history for zsh, as well as a global history, and the ability to toggle between them with a keyboard shortcut. This is a bundle o
+percol	Provides some useful function to make percol work with zsh history and the jump plugin, optionally.
+perl	This plugin adds perl useful aliases/functions.
+perms	Plugin to handle some unix filesystem permissions quickly.
+phing	This plugin adds autocompletion for phing targets.
+pip	This plugin adds completion for pip, the Python package manager.
+pipenv	This plugin provides some features to simplify the use of Pipenv while working on ZSH.
+pj	The pj plugin (short for Project Jump) allows you to define several folders where you store your projects, so that you can jump there directly by just using the
+please	high performance, extensibility and reproducibility. It supports a number of popular languages and can automate nearly any aspect of your build process.
+pm2	The plugin adds several aliases and completions for common pm2 commands.
+pod	This plugin adds completion for CocoaPods.
+podman	This plugin adds auto-completion and aliases for podman.
+poetry-env	This plugin automatically activates a Poetry environment when you enter a directory containing both pyproject.toml and poetry.lock. It keeps the environment act
+poetry	This plugin automatically installs Poetry's completions for you, and keeps them up to date as your Poetry version changes.
+postgres	This plugin adds some aliases for useful Postgres commands.
+pow	This plugin adds completion and commands for pow, a zero-configuration Rack server for macOS.
+powder	This plugin provides completion for powder.
+powify	This plugin adds autocompletion for powify, an easy-to-use wrapper for Basecamp's pow.
+pre-commit	This plugin adds aliases for common commands of pre-commit.
+procs	This plugin provides completion for procs.
+profiles	This plugin allows you to create separate configuration files for zsh based on your long hostname (including the domain).
+pulumi	This is an Oh My Zsh plugin for the Pulumi CLI, an Infrastructure as Code (IaC) tool for building, deploying and managing cloud infrastructure.
+pyenv	This plugin looks for pyenv, a Simple Python version management system, and loads it if it's found. It also loads pyenv-virtualenv, a pyenv plugin to manage vir
+pylint	This plugin adds aliases and autocompletion for Pylint, the Python code style checking tool.
+python	The plugin adds several aliases for useful Python commands.
+qodana	This plugin adds completion for the JetBrains Qodana CLI.
+qrcode	Generate a QR Code from the command line. Uses QRcode.show via curl.
+rails	This plugin adds completion for Ruby On Rails Framework and
+rake-fast	Fast rake autocompletion plugin.
+rake	This plugin adds support for rake, the Ruby build tool or Ruby Make.
+rand-quote	Displays a random quote taken from quotationspage.com
+rbenv	The primary job of this plugin is to provide rbenv_prompt_info which can be added to your theme to include Ruby version and gemset information into your prompt.
+rbw	This plugin adds completion for rbw, an unofficial CLI for Bitwarden.
+rclone	This plugin adds completion for Rclone, the command-line program to manage files on cloud storage.
+react-native	This plugin adds completion for react-native.
+rebar	This plugin adds completions for the rebar Erlang build tool.
+redis-cli	This plugin adds redis-cli completion, based off of Homebrew completion.
+repo	This plugin mainly adds some aliases and support for automatic completion for the repo command line tool.
+ros	This plugin adds completions and aliases for Roswell.
+rsync	This plugin adds aliases for frequent rsync commands, simplifying file transfer and synchronization tasks.
+ruby	This plugin adds aliases for common commands used in dealing with Ruby and gem packages.
+ruff	This plugin automatically installs ruff's completions for you, and keeps them up to date. It also adds convenient aliases for common usage.
+rust	This plugin adds completion for rustc, the compiler for the Rust programming language, as well as for rustup and cargo if you have the Rust toolchain installed.
+rvm	This plugin adds some utility functions and completions for Ruby Version Manager.
+safe-paste	Preventing any code from actually running while pasting, so you have a chance to review what was actually pasted before running it.
+salt	A copy of the completion script from the
+samtools	This plugin adds support for samtools:
+sbt	This plugin adds completion for the sbt, the interactive build tool, as well as some aliases for common sbt commands.
+scala	Completion script for scala and scalac commands.
+scd	Define scd shell function for changing to any directory with a few keystrokes.
+screen	This plugin sets title and hardstatus of the tab window for screen, the terminal multiplexer.
+scw	This plugin adds completion for scw, the command line interface for Scaleway.
+sdk	Plugin for SDKMAN, a tool for managing parallel versions of multiple Software Development Kits on most Unix based systems.
+sfdx	This plugin provides autocompletion for the Salesforce DX CLI.
+sfffe	This plugin adds a few functions for searching files used in Front-End web development.
+shell-proxy	This a pure user-space program, shell-proxy setter, written in Python3 and Zsh.
+shopify	This plugin adds aliases, helper functions and completion for the
+shrink-path	A plugin to shrink directory paths for brevity and pretty-printing.
+sigstore	This plugin sets up completion for the following Sigstore CLI tools.
+singlechar	This plugin adds single char shortcuts (and combinations) for some commands.
+skaffold	This plugin adds completion for Skaffold
+snap	This plugin sets up aliases for the common snap commands
+sops	This plugin sets up completion for sops.
+spackenv	Based on the virtualenv plugin.
+spring	Adds autocomplete options for all Spring Boot commands.
+sprite	This plugin adds completion for the Sprites CLI (sprite).
+sprunge	This plugin uploads data and fetch URL from the pastebin http://sprunge.us
+ssh-agent	This plugin starts automatically ssh-agent to set up and load whichever credentials you want for ssh connections.
+ssh	This plugin provides host completion based off of your ~/.ssh/config file, and adds some utility functions to work with SSH keys.
+stack	This plugin provides completion for Stack.
+starship	Initializes starship prompt - a minimal, blazing-fast and infinitely customizable cross-shell prompt.
+stripe	This plugin provides completion for the Stripe CLI.
+sublime-merge	Plugin for Sublime Merge, a cross platform text and code editor, available for Linux, Mac OS X, and Windows.
+sublime	Plugin for Sublime Text, a cross platform text and code editor, available for Linux, macOS, and Windows.
+sudo	Easily prefix your current or previous commands with sudo by pressing esc twice.
+supervisor	This plugin adds tab-completion for supervisord/supervisorctl in Supervisor.
+suse	Aliases for Zypper according to the official Zypper's alias
+svcat	This plugin provides completion for the Kubernetes service catalog cli.
+svn-fast-info	Faster alternative to the main SVN plugin implementation. Works with svn 1.6 and newer.
+svn	This plugin adds some utility functions to display additional information regarding your current svn repository. See https://subversion.apache.org/ for the full
+swiftpm	This plugin provides a few utilities that make you faster on your daily work with the Swift Package Manager, as well as autocompletion for Swift 5.9.
+symfony	This plugin provides completion and aliases for the Symfony console. It replaces the symfony2 and symfony6 plugins.
+symfony2	This plugin is deprecated. Use the symfony plugin instead:
+symfony6	This plugin is deprecated. Use the symfony plugin instead:
+systemadmin	This plugin adds a series of aliases and functions which make a System Administrator's life easier.
+systemd	The systemd plugin provides many useful aliases for systemd.
+tailscale	This plugin provides completion for tailscale (Easy software-defined networks using an implementation of wireguard).
+talosctl	This plugin adds completion for the talosctl CLI for managing Talos Linux.
+task	This plugin adds completion for Task CLI, a fast, cross-platform build tool inspired by Make, designed for modern workflows.
+taskwarrior	This plugin adds smart tab completion for TaskWarrior.
+term_tab	This plugin works on Linux, macOS and Solaris.
+terminitor	This plugin adds completions for the Terminitor development workflow setup tool.
+terraform	Plugin for Terraform, a tool from Hashicorp for managing infrastructure safely and efficiently. It adds completion for terraform, as well as aliases and a promp
+terragrunt	Terragrunt is a thin wrapper for opentofu/terraform that provides extra tools and features to enhance the management of Infrastructure as Code (IaC) using opent
+textastic	Plugin for Textastic, a text and code editor for Mac OS X
+textmate	The plugin adds a function for the TextMate editor.
+thefuck	To use it, add thefuck to the plugins array of your zshrc file:
+themes	This plugin allows you to change ZSH theme on the go.
+thor	This plugin adds completion for Thor, a ruby toolkit for building powerful command-line interfaces.
+tig	This plugin adds some aliases for people who work with tig (text-mode interface for Git) in a regular basis. To use it, add tig to your plugins array:
+timer	
+timoni	This plugin adds completion for Timoni, a package manager for Kubernetes, powered by CUE and inspired by Helm.
+tldr	This plugin adds a shortcut to insert tldr before the previous command.
+tmux-cssh	This plugin adds autocompletion for tmux-cssh.
+tmux	This plugin provides aliases for tmux, the terminal multiplexer. To use it add
+tmuxinator	This plugin provides completion for tmuxinator, as well as aliases for frequent tmuxinator commands.
+toolbox	Plugin for toolbox, a tool to use containerized CLI environments.
+torrent	This plugin creates a Torrent file based on a MagnetURI.
+transfer	To use it, add transfer to the plugins array in your zshrc file:
+tt	This plugin provides mutual conversion of timestamp and date.
+tugboat	This plugin adds autocompletion for Tugboat, a command line tool for interacting with your
+ubuntu	This plugin adds completions and aliases for Ubuntu.
+ufw	This plugin adds completion for managing everybody's favorite Uncomplicated Firewall (UFW), a simple interface for managing iptables. Learn more about UFW.
+universalarchive	The universalarchive plugin provides a convenient command-line interface for archiving files and directories using a wide variety of compression formats - witho
+urltools	This plugin provides two aliases to URL-encode and URL-decode strings.
+uv-env	This plugin automatically activates the uv virtual environment when you cd into a project directory, and deactivates it when you cd out.
+uv	This plugin automatically installs uv's completions for you, and keeps them up to date. It also adds convenient aliases for common usage.
+vagrant-prompt	This plugin prompts the status of the Vagrant VMs. It supports single-host and multi-host configurations as well.
+vagrant	This plugin adds autocompletion for Vagrant commands, task names, box names and built-in handy documentation.
+vault	This plugin adds completion for Vault, the secrets and sensitive data manager.
+vi-mode	This plugin increase vi-like zsh functionality.
+vim-interaction	The idea for this script is to give you some decent interaction with a running GVim session. Normally you'll be running around your filesystem doing any number 
+virtualenv	The plugin displays information of the created virtual container and allows background theming.
+virtualenvwrapper	This plugin loads Python's virtualenvwrapper shell tools.
+volta	This plugin provides completion for Volta.
+vscode	This plugin provides useful aliases to simplify interaction between the command line and VS Code, VSCodium, or Cursor.
+vundle	This plugin adds functions to control vundle plug-in manager for vim.
+wakeonlan	This plugin provides a wrapper around the "wakeonlan" tool available from most distributions' package repositories, or from the following website.
+watson	This plugin provides completion for Watson.
+wd	Why? Because cd seems inefficient when the folder is frequently visited or has a long path.
+web-search	This plugin adds aliases for searching with Google, Wiki, Bing, YouTube and other popular services.
+wp-cli	The WordPress CLI is a command-line tool for managing WordPress installations. You can update plugins, set up multisite installs and much more, without using a 
+xcode	This plugin provides a few utilities that can help you on your daily use of Xcode and iOS development.
+yarn	This plugin adds completion for the Yarn package manager, as well as some aliases for common Yarn commands.
+yii	The plugin adds autocomplete commands and subcommands for yii.
+yii2	Adds autocomplete commands and subcommands for yii.
+yum	This plugin adds useful aliases for common Yum commands.
+z	This plugin defines the z command that tracks your most visited directories and allows you to access them with very few keystrokes.
+zbell	This plugin prints a bell character when a command finishes if it has been running for longer than a specified duration.
+zellij	This plugin provides aliases, functions, and completions for zellij, the terminal workspace (multiplexer). To use it, add zellij to the plugins array in your zs
+zeus	process whenever needed. This effectively speeds up Rails' boot process to under 1 sec.
+zoxide	Initializes zoxide, a smarter cd command for your terminal.
+zsh-autosuggestions	This plugin suggests commands as you type, based on command history and completions.
+zsh-interactive-cd	This plugin provides an interactive way to change directories in zsh using fzf.
+zsh-navigation-tools	Set of tools like n-history – multi-word history searcher, n-cd – directory bookmark manager, n-kill – htop like kill utility, and more. Based on
+zsh-patina	Initializes zsh-patina, a "blazingly fast Zsh plugin performing syntax highlighting of your command line while you type 🌈"
+zsh-syntax-highlighting	This plugin enables Fish-like syntax highlighting for commands as they are typed at a zsh prompt.

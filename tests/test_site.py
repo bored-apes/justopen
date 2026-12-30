@@ -59,9 +59,9 @@ class Demo(unittest.TestCase):
         apps = [("app", n, f"/Applications/{n}.app") for n in sample["apps"]]
         spaces = {k: {**v, "dir": real(v["dir"])} for k, v in sample["workspaces"].items()}
         load = lambda path, default: spaces if path.name == "workspaces.json" else default  # noqa: E731
-        with mock.patch.multiple(core, HOME=home, apps=lambda: apps, load=load,
+        with mock.patch.multiple(core, ON_MAC=True, HOME=home, apps=lambda: apps, load=load,
                                  FILE_ROOTS=[home / d for d in ("Desktop", "Documents", "Downloads")]), \
-                mock.patch.multiple(cli, HOME=home, apps=lambda: apps, load=load), \
+                mock.patch.multiple(cli, ON_MAC=True, HOME=home, apps=lambda: apps, load=load), \
                 mock.patch.object(core.subprocess, "run", mdfind), mock.patch.dict(os.environ, HOME=str(home)), \
                 mock.patch.object(core, "simple_commands", lambda: []), \
                 mock.patch.object(os.path, "isdir", lambda p: str(p) in folders or isdir(p)):

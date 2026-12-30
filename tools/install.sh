@@ -19,11 +19,16 @@ main() {
   O_BRANCH=${O_BRANCH:-main}
 
   [ "$(id -u)" -ne 0 ] || fail "please run this without sudo"
-  [ "$(uname -s)" = Darwin ] || fail "only macOS is supported for now"
-  # git and python3 are part of Apple's developer tools
-  if ! xcode-select -p >/dev/null 2>&1; then
-    fail "Apple's command line tools are needed. Run  xcode-select --install  then try again"
-  fi
+  case $(uname -s) in
+    Darwin)  # git and python3 are part of Apple's developer tools
+      xcode-select -p >/dev/null 2>&1 || fail "Apple's command line tools are needed. Run  xcode-select --install  then try again" ;;
+    Linux)
+      for tool in git python3; do
+        command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed. Install it with your package manager, then try again"
+      done
+      /usr/bin/python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null || fail "Python 3.9 or newer is needed at /usr/bin/python3" ;;
+    *) fail "only macOS and Linux are supported" ;;
+  esac
 
   if [ -e "$O_HOME" ]; then
     [ -x "$O_HOME/bin/o" ] || fail "$O_HOME already exists and isn't justopen. Move it, or set O_HOME to another folder"

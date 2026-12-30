@@ -4,11 +4,14 @@ from collections import namedtuple
 from urllib.parse import quote_plus
 
 from . import framework, look, system  # noqa: F401  (they register their commands)
-from .core import (CONFIG, DEFAULTS, HOME, LEARNED, SHORTCUTS, USAGE, WORKSPACES, Opener, apps, closest, everything,
+from .core import (CONFIG, DEFAULTS, HOME, LEARNED, ON_MAC, SHORTCUTS, USAGE, WORKSPACES, Opener, apps, closest, everything,
                    files, load, match, rank, save, score, shortcut_url, spotlight)
 from .names import CASKS, KINDS, NICKS, SITES, find_site, known_app, squash
 from .picker import picker
 from .registry import COMMANDS, command
+
+if not ON_MAC:
+    from . import linux  # noqa: F401
 from .workspaces import workspace_command
 
 Context = namedtuple("Context", "do yes tty usage")
@@ -47,7 +50,7 @@ def list_(ctx, args):
     return 0
 
 
-@command("apps", "[name]", "every app on this Mac and the short names that open it", OPEN, 0, 9, safe=True, soft=True)
+@command("apps", "[name]", f"every app on {system.HERE} and the short names that open it", OPEN, 0, 9, safe=True, soft=True)
 def apps_(ctx, args):
     rows = [i for i in apps() if not args or match(" ".join(args), i) >= 55]
     for _, name, _ in sorted(rows, key=lambda i: i[1].lower()):
@@ -185,15 +188,16 @@ def complete(words):
         c = COMMANDS.get(cmd)
         rows = []
         if cmd == "plugin" and n > 2:
-            mine, omz = framework.available_plugins()
-            rows = [(p, "") for p in (framework.enabled() if words[1] in ("disable", "rm") else mine + omz)]
+            every = framework.abouts()
+            on = framework.rc_plugins() + framework.enabled()
+            rows = [(p, every.get(p, "")) for p in (on if words[1] in ("disable", "rm") else sorted(every))]
         elif cmd == "theme" and n > 2:
             mine, omz = framework.available_themes()
             rows = [(t, "") for t in mine + omz + ["random", "none"]]
         elif cmd == "plugin":
-            rows = [(v, "") for v in ("list", "enable", "disable", "add", "rm")]
+            rows = [(v, "") for v in ("list", "find", "info", "enable", "disable", "load", "add", "rm")]
         elif cmd == "theme":
-            rows = [(v, "") for v in ("list", "set", "preview")]
+            rows = [(v, "") for v in ("list", "set", "use", "preview")]
         elif cmd == "look" and n == 2:
             rows = [(p, "") for p in look.PARTS]
         elif cmd == "look":
@@ -231,8 +235,8 @@ DOMAIN = r"(localhost|[\w-]+(\.[\w-]+)*\.[a-z]{2,})(:\d+)?(/\S*)?"
 def app_named(words, usage, least=98):
     """The installed app with this name, nickname or initials."""
     mine = shortcuts_now().get(words.lower(), "")
-    if mine.endswith(".app"):
-        return "app", os.path.basename(mine)[:-4], mine
+    if mine.endswith((".app", ".desktop")):
+        return next((a for a in apps() if a[2] == mine), ("app", os.path.basename(mine).rsplit(".", 1)[0], mine))
     best = rank(words, apps(), usage, 1)
     return best[0][0] if best and match(words, best[0][0]) >= least else None
 
@@ -421,7 +425,7 @@ def open_words(argv, ctx, shortcuts):
 
 
 def not_installed(name):
-    how = f" Get it with: o install {CASKS[name]}" if CASKS[name] else ""
+    how = f" Get it with: o install {CASKS[name]}" if CASKS[name] and ON_MAC else ""
     print(f"o: {name} is not installed.{how}", file=sys.stderr)
     return 1
 
@@ -482,8 +486,8 @@ def main(argv):
 
 
 def run():
-    if sys.platform != "darwin":
-        sys.exit("o: only macOS is supported for now.")
+    if not ON_MAC and not sys.platform.startswith("linux"):
+        sys.exit("o: only macOS and Linux are supported.")
     try:
         return main(sys.argv[1:])
     except KeyboardInterrupt:

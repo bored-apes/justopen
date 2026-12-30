@@ -2,7 +2,7 @@
 import hashlib, os, plistlib, re, shlex, shutil, subprocess, sys, time
 from pathlib import Path
 
-from .core import CONFIG, HOME, apps, match, rank
+from .core import CONFIG, HOME, ON_MAC, apps, match, rank
 from .registry import command
 from .system import background, expand, out, quiet, script, short
 
@@ -141,7 +141,8 @@ def record(ctx, args):
         sys.exit(f"o: there is already a recording called {name}")
     os.close(os.open(tape, os.O_CREAT | os.O_WRONLY, 0o600))  # it holds whatever the screen showed
     print("Recording everything this window shows. Type exit to stop.")
-    subprocess.run(["script", "-q", "-r", str(tape)], env={**os.environ, "O_RECORDING": name})
+    cmd = ["script", "-q", "-r", str(tape)] if ON_MAC else ["script", "-q", f"-t{tape}.times", str(tape)]
+    subprocess.run(cmd, env={**os.environ, "O_RECORDING": name})
     print(f"Saved. Watch it with: o replay {name}   (delete it with: o trash {shlex.quote(short(str(tape)))})")
     return 0
 
@@ -149,6 +150,7 @@ def record(ctx, args):
 @command("replay", "[name]", "play a recording back; without a name, list them", TERM, 0, 1, safe=True)
 def replay(ctx, args):
     tapes = sorted(TAPES.iterdir(), key=os.path.getmtime, reverse=True) if TAPES.is_dir() else []
+    tapes = [t for t in tapes if t.suffix != ".times"]
     if not args:
         for t in tapes:
             print(f"  {t.name:<24} {time.strftime('%d %b %H:%M', time.localtime(t.stat().st_mtime))}")
@@ -156,7 +158,7 @@ def replay(ctx, args):
             print("no recordings yet. Make one with: o record")
         return 0
     tape = next((t for t in tapes if t.name == args[0]), None) or sys.exit(f"o: no recording called '{args[0]}'")
-    return subprocess.run(["script", "-q", "-p", str(tape)]).returncode
+    return subprocess.run(["script", "-q", "-p", str(tape)] if ON_MAC else ["scriptreplay", f"{tape}.times", str(tape)]).returncode
 
 
 # ---------- o look ----------
@@ -214,7 +216,8 @@ def colors(ctx, args):
     put("colors", both[0])
     put("colors.dark", both[1] if len(both) > 1 else None)
     put("colors.name", " and ".join(short(a) for a in args))
-    dark = len(both) > 1 and out("defaults", "read", "-g", "AppleInterfaceStyle") == "Dark"
+    dark = len(both) > 1 and ("Dark" in out("defaults", "read", "-g", "AppleInterfaceStyle") if ON_MAC
+                              else "dark" in out("gsettings", "get", "org.gnome.desktop.interface", "color-scheme"))
     send(both[dark])
     print("colours: " + get("colors.name"))
 
@@ -382,12 +385,16 @@ def finished(args):
     if len(args) != 3:
         return 1
     took, code, name = args
+    n = int(float(took))
+    length = f"{n // 60}m {n % 60}s" if n >= 60 else f"{n}s"
+    text = f"{'Finished' if code == '0' else 'Failed'} after {length}"
+    if not ON_MAC:
+        if shutil.which("notify-send"):
+            background(["notify-send", "--app-name=o", "--", name, text])
+        return 0
     front = out("lsappinfo", "info", "-only", "bundleid", out("lsappinfo", "front"))
     mine = os.environ.get("__CFBundleIdentifier", "")
     if mine and f'"{mine}"' in front:
         return 0
-    n = int(float(took))
-    length = f"{n // 60}m {n % 60}s" if n >= 60 else f"{n}s"
-    text = f"{'Finished' if code == '0' else 'Failed'} after {length}"
     background(script('display notification (item 1 of argv) with title (item 2 of argv) sound name "Glass"', text, name))
     return 0

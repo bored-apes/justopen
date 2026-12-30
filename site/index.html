@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>justopen: open anything on your Mac from the terminal</title>
-<meta name="description" content="Type o and a few letters to open any app, file, site or project on your Mac, wherever it is. Free and open source. With a live mirror, colours and shortcuts for your terminal.">
+<title>justopen: open anything from the terminal, on Mac and Linux</title>
+<meta name="description" content="Type o and a few letters to open any app, file, site or project on your Mac or Linux computer. With 397 plugins and 162 themes for your terminal. Free and open source.">
 <link rel="canonical" href="https://justopen.dev/">
 <meta property="og:title" content="justopen">
-<meta property="og:description" content="Type o and a few letters. Your Mac opens it, wherever it is.">
+<meta property="og:description" content="Type o and a few letters. Your computer opens it, wherever it is.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://justopen.dev/">
 <meta name="theme-color" content="#0a0d2b">
@@ -141,6 +141,9 @@ nav a{display:inline-flex;align-items:center;min-height:44px;gap:10px;text-decor
 .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(28px,4vw,52px)}
 .more button{border:0;text-align:left;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;color:#fff}.more code{font-size:19px;font-weight:600}.more span{color:var(--soft)}.more button:hover{background:linear-gradient(145deg,rgb(140 152 255/.4),rgb(50 34 100/.6) 50%,rgb(255 120 160/.35))}
 .pane{overflow:hidden}#look{margin:0;padding:30px 26px;height:200px;font:400 14px/1.9 var(--mono);font-stretch:80%;overflow:hidden;white-space:pre-wrap}.pane .picks{padding:16px;border-top:1px solid rgb(255 255 255/.14)}
+#plugs{padding:16px;border-top:0;border-bottom:1px solid rgb(255 255 255/.14)}#plugsay{margin:0;padding:20px 24px 4px;color:var(--soft)}
+#keys{margin:0;padding:8px 24px 24px;min-height:236px;align-content:start;display:grid;grid-template-columns:max-content minmax(0,1fr);font:400 14px/1.5 var(--mono);font-stretch:80%}#keys dt,#keys dd{margin:0;padding:11px 0;border-bottom:1px solid rgb(255 255 255/.1)}#keys dt{padding-right:28px;font-weight:700;color:#ffc7a8}#keys :nth-last-child(-n+2){border-bottom:0}
+@media(max-width:620px){#keys{padding-inline:18px;font-size:13px}#keys dt{padding-right:16px}#plugsay{padding-inline:18px}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(44px,6vw,96px);margin-top:40px}.facts p{margin-top:8px;color:var(--soft)}.facts code{color:#fff}
 .stack{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:0}
 .end{position:relative;overflow:clip;display:grid;place-items:center;text-align:center;min-height:min(96vw,860px)}
@@ -169,18 +172,18 @@ kbd{border-radius:6px;padding:2px 7px;background:rgb(255 255 255/.16)}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<nav aria-label="Main" id="top"><b><a href="#top"><i class="ring"></i>justopen</a></b><a class="x" href="#ways">How it finds things</a><a class="x" href="#more">What else</a><a href="https://github.com/bored-apes/justopen">GitHub</a></nav>
+<nav aria-label="Main" id="top"><b><a href="#top"><i class="ring"></i>justopen</a></b><a class="x" href="#ways">How it finds things</a><a class="x" href="#plugins">Plugins</a><a class="x" href="#more">What else</a><a href="https://github.com/bored-apes/justopen">GitHub</a></nav>
 <main>
 <section class="hero"><div class="wrap">
   <div class="top">
-    <div><h1>Type <span class="oo">o</span>. Your Mac opens it.</h1>
+    <div><h1>Type <span class="oo">o</span>. Anything opens.</h1>
       <p class="sub">It doesn't matter where it is, or if you spell it right. Type what you remember.</p></div>
     <div id="install">
       <div class="tabs" role="tablist" aria-label="Ways to install"></div>
       <div class="cmd glass" role="tabpanel" id="panel" aria-label="Install command"><pre tabindex="0"><code id="cmd">brew tap bored-apes/justopen https://github.com/bored-apes/justopen
 brew install bored-apes/justopen/justopen
 o setup</code></pre><button class="btn" id="copy">Copy</button></div>
-      <p class="note">Free and open source, for macOS with zsh or bash.</p>
+      <p class="note">Free and open source, for macOS and Linux, with zsh or bash.</p>
     </div>
   </div>
   <section aria-label="Demo" id="demo">
@@ -203,7 +206,7 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 
 <section class="band" id="ways"><div class="wrap">
   <h2>Seven folders deep. Two words away.</h2>
-  <p class="sub">You never type the path. Name the folder and the app you want, in the words you'd use, and justopen searches the whole Mac for it.</p>
+  <p class="sub">You never type the path. Name the folder and the app you want, in the words you'd use, and justopen searches the whole computer for it.</p>
   <div class="ways">
     <ul id="six"></ul>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0"><stop stop-color="#8f9dff"/><stop offset="1" stop-color="#ff9db8"/></linearGradient></defs></svg>
@@ -213,7 +216,7 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 
 <section class="band" style="padding-inline:0"><div class="wrap" style="padding-inline:max(4vw,18px);max-width:calc(1240px + 2*max(4vw,18px))">
   <h2>It knows what you call things</h2>
-  <p class="sub">Short names for more than 150 apps and websites are built in, and every other app on your Mac works by name or initials. Pick one to try it.</p></div>
+  <p class="sub">Short names for more than 150 apps and websites are built in, and every other app you have works by name or initials. Pick one to try it.</p></div>
   <div class="wall" id="wall"></div>
 </section>
 
@@ -228,8 +231,16 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
   </div>
 </div></section>
 
+<section class="band" id="plugins"><div class="wrap two" style="align-items:start">
+  <div><h2>The shortcuts you know already work</h2>
+    <p class="sub">397 plugins to turn on, with 222 shortcuts for git alone. A new window still opens right away.</p>
+    <p class="sub"><code>o switch</code> keeps the plugins, theme and shortcuts you use now. <code>o switch back</code> undoes it.</p></div>
+  <div class="pane glass"><div class="picks" id="plugs" role="group" aria-label="Choose a plugin"></div>
+    <p id="plugsay"></p><dl id="keys"></dl></div>
+</div></section>
+
 <section class="band" id="more"><div class="wrap">
-  <h2>It runs the Mac, too</h2>
+  <h2>It runs the computer, too</h2>
   <div class="more" id="cards"></div>
 </div></section>
 
@@ -237,14 +248,14 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
   <div class="two mir">
     <div><h2>Meet yourself in ASCII</h2>
       <p class="sub"><code>o mirror</code> turns on your camera and draws you live, in letters. Press <kbd>c</kbd> to change the colours, <kbd>x</kbd> to change the letters, <kbd>space</kbd> to freeze, <kbd>s</kbd> to save it as text.</p>
-      <p class="note">The picture never leaves your Mac. On this page it's a drawn face, not your camera.</p></div>
+      <p class="note">For the Mac. The picture never leaves it, and on this page it's a drawn face, not your camera.</p></div>
     <div class="glass facebox"><pre id="face" class="asc color" role="img" aria-label="A face drawn in characters"></pre></div>
   </div>
   <h2 class="then">Make the terminal yours</h2>
   <p class="sub">The good parts of the fancy terminals, added to the one you already use. Pick some colours to try them.</p>
   <div class="schemes" id="schemes"></div>
   <div class="facts six">
-    <div><h3>One key, from anywhere</h3><p><code>o look hotkey ctrl+`</code> brings your terminal up, and hides it again.</p></div>
+    <div><h3>One key, from anywhere</h3><p><code>o look hotkey ctrl+`</code> brings your terminal up, and hides it again. For the Mac.</p></div>
     <div><h3>Told when it's done</h3><p><code>o look notify 30s</code> sends a notification when a long command ends and you're in another app.</p></div>
     <div><h3>Pick up where you were</h3><p><code>o look start last</code> opens new windows in the folder you used last.</p></div>
     <div><h3>Pictures, right there</h3><p><code>o show photo.jpg</code> draws a picture between your commands.</p></div>
@@ -255,18 +266,18 @@ o setup</code></pre><button class="btn" id="copy">Copy</button></div>
 
 <section class="band"><div class="wrap two" style="align-items:start">
   <div><h2>Pick a prompt</h2>
-    <p class="sub" style="margin-bottom:28px">Four of the eight themes. See them all with <code>o theme preview</code>.</p>
+    <p class="sub" style="margin-bottom:28px">Eight of 162 themes. <code>o theme preview all</code> shows every one.</p>
     <div class="pane glass"><pre id="look"></pre><div class="picks" id="themes" role="group" aria-label="Choose a theme"></div></div></div>
   <div><h2 style="margin-bottom:28px">Keep your setup</h2>
     <div class="facts stack">
-      <div><h3>Already have one you like?</h3><p>justopen leaves your prompt and plugins alone, and adds itself on top.</p></div>
+      <div><h3>Already have one you like?</h3><p>justopen leaves your prompt and plugins alone, and adds itself on top. Or type <code>o switch</code> to let it run them, faster.</p></div>
       <div><h3>Starting fresh?</h3><p>justopen sets up better completion, shared history, prompt themes and plugins for you.</p></div>
-      <div><h3>Want more?</h3><p><code>o plugin list</code> shows the built-in plugins. <code>o plugin add</code> gets one from GitHub.</p></div>
+      <div><h3>Want more?</h3><p>Write your own command with <code>o new</code>, or add a plugin from GitHub with <code>o plugin add</code>.</p></div>
     </div></div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Careful with your Mac</h2>
+  <h2>Careful with your computer</h2>
   <div class="facts">
     <div><h3>It asks first</h3><p>Before it restarts, stops a process or empties the Trash.</p></div>
     <div><h3>Guesses never run</h3><p>A partial match can open something. It can't run a command or a script.</p></div>

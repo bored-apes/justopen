@@ -5,17 +5,18 @@ version=$1 sha=$2
 url=${3:-https://github.com/bored-apes/justopen/releases/download/v$version/justopen-$version.tar.gz}
 cat <<EOF
 class Justopen < Formula
-  desc "Type o and a few letters to open anything on your Mac"
+  desc "Type o and a few letters to open anything on your computer"
   homepage "https://justopen.dev/"
   url "$url"
   version "$version"
   sha256 "$sha"
   license "MIT"
 
-  depends_on :macos
+  uses_from_macos "python"
+  uses_from_macos "zsh"
 
   def install
-    libexec.install "bin", "lib", "shell", "plugins", "themes", "VERSION", "CHANGELOG.md"
+    libexec.install "bin", "lib", "shell", "plugins", "themes", "omz", "VERSION", "CHANGELOG.md"
     bin.install_symlink libexec/"bin/o"
     bin.install_symlink libexec/"bin/o" => "justopen"
   end

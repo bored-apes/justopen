@@ -175,7 +175,7 @@ const scenes=[
   {t:'invoice march in preview',say:'Part of the file name and the app you want is all it needs.'},
   {t:'gmail, teams, vsc portfolio',say:'A website, an app and a project, all from one line.'},
   {t:'shop',say:'One word opens the editor, starts the server and brings up your tabs.'},
-  {t:'dark',over:'gmail, vsc portfolio',say:'It controls the Mac too: dark mode, volume, Wi-Fi, timers and more.'},
+  {t:'dark',over:'gmail, vsc portfolio',say:'It controls the computer too: dark mode, volume, Wi-Fi, timers and more.'},
   {t:'mirror',say:'Your camera, live, drawn in characters. This is a stand-in face; yours stays on your Mac.'},
   {t:'look colors dracula',say:'New colours for your whole terminal, straight away. Try nord, gruvbox or aurora too.'}];
 const mark=n=>[...$('picks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
@@ -240,12 +240,31 @@ for(const [t,d,say] of [['find goa','Finds any file or folder by name.','Every m
 reflect($('face'),72,30);
 for(const n in SCHEMES){const s=SCHEMES[n],b=el('button','sw');b.style.background='#'+s[0];b.style.color='#'+s[1];const d=el('span');for(const c of s.slice(4,10)){const i=el('i');i.style.background='#'+c;d.append(i)}b.append(el('b','',n),d);b.onclick=()=>tryIt('look colors '+n,`${n}, on the whole terminal at once.`);$('schemes').append(b)}
 
+// ---------- plugins: every line is what the real one does ----------
+const plugs={
+  git:['On from the start.',['gst','git status'],['gco main','git checkout main'],['gl','git pull'],['gtoday',"today's commits"],['gundo','take back the last commit, keep the work']],
+  docker:['Shorter names for everything docker.',['dps','docker ps'],['dcu','docker compose up -d'],['dl web','docker logs -f web'],['dsh web','a shell inside the web container'],['dfree','docker system df']],
+  z:['Goes to the folders you use most.',['z shop','the shop folder you visit most often'],['z pro shop','the one with both words in its path']],
+  sudo:['For when it says permission denied.',['Esc Esc','puts sudo in front of the last command']],
+  extract:['One word for every kind of archive.',['x photos.zip','unpacks it'],['x logs.tar.gz','unpacks that too']],
+  tips:['Teaches you the short way.',['git status','then it says: shorter: gst is git status']],
+  notes:['A line for today, without leaving.',['n call the bank','writes it down with the time'],['n',"shows today's notes"],['n bank?','searches all of them']],
+  zones:['The time where your people are.',['zones','Los Angeles, London, Kolkata, Tokyo and more'],['zones Asia/Dubai','just that one']],
+  backup:['A copy before you break it.',['bak site.conf','keeps a dated copy next to it'],['unbak site.conf','brings the newest one back']]};
+const plug=name=>{const [say,...keys]=plugs[name];$('plugsay').textContent=say;$('keys').replaceChildren(...keys.flatMap(([k,d])=>[el('dt','',k),el('dd','',d)]));for(const b of $('plugs').children)b.setAttribute('aria-pressed',b.textContent===name)};
+for(const name in plugs){const b=el('button','chip',name);b.onclick=()=>plug(name);$('plugs').append(b)}
+plug('git');
+
 // prompts as the real themes draw them: [text, colour, background]
 const themes={
   clean:[['~/Projects/shop','#5fd7e6'],[' main','#e08be0'],['*','#e5d35a'],[' 4s','#a5a5b5'],['\n❯','#6bd968'],[' npm test']],
   blocks:[[' shop ','#000','#6ea8ff'],[' main* ','#000','#6bd968'],[' npm test']],
   neon:[['you','#ff7fff'],[' ~/Projects/shop','#5fffff'],[' ‹main*›','#ffff5f'],[' »','#87ff5f'],[' npm test']],
   boxed:[['╭─ ','#a5a5b5'],['you','#6bd968'],[' in ','#a5a5b5'],['~/Projects/shop'],[' on ','#a5a5b5'],['main*','#e5d35a'],['\n╰─','#a5a5b5'],['$','#6bd968'],[' npm test']]};
+themes.rail=[['▌','#6bd968'],[' shop','#fff'],[' · ','#a5a5b5'],['main'],['*','#e5d35a'],[' · 4s','#a5a5b5'],['\n▌','#6bd968'],[' npm test']];
+themes.dusk=[['~/Projects/shop','#af87ff'],[' main*','#ffaf87'],[' ❯','#ffaf87'],['❯','#d787af'],['❯','#af87ff'],[' npm test']];
+themes.ember=[['you','#ff8700'],[' ~/Projects/shop','#d7af5f'],[' (main*)','#d78787'],[' ▸','#ff5f00'],[' npm test']];
+themes.tree=[['~/Projects/shop','#5fd7e6'],['\n├ ','#a5a5b5'],['main','#e08be0'],[' changed','#e5d35a'],['\n└ ','#a5a5b5'],['❯','#6bd968'],[' npm test']];
 const wear=name=>{$('look').replaceChildren(...themes[name].map(([t,fg,bg])=>{const s=el('span','',t);if(fg)s.style.color=fg;if(bg)s.style.background=bg;return s}),el('span','','\n\n✓ 12 tests passed'));for(const b of $('themes').children)b.setAttribute('aria-pressed',b.textContent===name)};
 for(const name of Object.keys(themes)){const b=el('button','chip',name);b.onclick=()=>wear(name);$('themes').append(b)}
 wear('clean');

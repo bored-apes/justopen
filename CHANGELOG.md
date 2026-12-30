@@ -1,7 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
+- New: **everything from Oh My Zsh is here.** All of its plugins, themes, shortcuts, keys and settings now work in justopen,
+  with nothing to download. Four plugins with a stricter license are fetched when you turn them on
+- New: `o switch` lets justopen run a shell that was set up for Oh My Zsh. It changes one line: your `plugins=(...)`,
+  `ZSH_THEME`, custom folder and aliases keep working, and so does the `omz` command. `o switch back` undoes it
+- New: works on **Linux** as well as on the Mac
+- New plugins: tips (tells you the shorter way), notes, todo, backup, images, video, tunnel, zones, sizes, tidy, pr, autols,
+  modern and goodpaste
+- New themes: rail, dusk, mint, ember, ocean, paper, mono, logbook, tree, badge, sides and teach
+- New: `o plugin find`, `o plugin info`, `o plugin load` and `o theme use` to search, read about and try things in one window
+- Changed: the git, docker, brew, history, python and node plugins now have every Oh My Zsh shortcut. Where a name meant
+  something else here, it changed: `gst` is `git status` (was stash: `gsta`), `gcm` switches to the main branch (was commit:
+  `gcmsg`), `gca` is `git commit -a` (was amend: `gc!`), `glog` shows the whole history
+- Fixed: your own prompt, shortcuts and vi keys in `.zshrc` were overridden. Run `o setup` once to move the justopen lines up
+- Fixed: tools and plugins you added later never got their Tab completion
+- Fixed: the prompt waited for git in big projects. Now it appears at once and the branch follows
+- Fixed: a failed automatic update was tried again in every new window. Now once a day
+- Fixed: the docker plugin took over `d`, which lists your recent folders. The short name for docker is now `dk`
 - The first `o mirror` now says that getting ready can take a minute
 
 ## 1.2.0

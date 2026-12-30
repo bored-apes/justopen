@@ -16,6 +16,11 @@ STUBS = ("open", "osascript", "pmset", "networksetup", "screencapture", "brew", 
 NO_ACT = ("trash", "emptytrash", "kill", "quit", "restart", "shutdown", "logout", "sleep", "screenoff", "lock", "uninstall")
 
 
+MAC = sys.platform == "darwin"
+only_mac = unittest.skipUnless(MAC, "only on a Mac")
+APPS = ("Calculator", "System Settings", "Disk Utility", "Safari", "Terminal", "TextEdit")
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -35,6 +40,15 @@ class Base(unittest.TestCase):
         self.env = {"HOME": str(self.home), "PATH": f"{self.bin}:{ROOT}/bin:/usr/bin:/bin:/usr/sbin:/sbin",
                     "TERM": "xterm-256color", "LANG": "en_US.UTF-8", "SHELL": "/bin/zsh", "PYTHONDONTWRITEBYTECODE": "1"}
         self.config = self.home / ".config" / "o"
+        if not MAC:
+            share = self.home / "share/applications"
+            share.mkdir(parents=True)
+            self.env.update(XDG_DATA_DIRS=str(share.parent), XDG_CURRENT_DESKTOP="")
+            for name, says in (("xdg-open", "open"), ("launch", "launch"), ("notify-send", "notify-send"), ("dbus-send", "dbus-send")):
+                (self.bin / name).write_text(f'#!/bin/sh\necho "{says} $*" >> "{self.calls}"\n')
+                (self.bin / name).chmod(0o755)
+            for app in APPS:
+                (share / f"{app.replace(' ', '')}.desktop").write_text(f'[Desktop Entry]\nType=Application\nName={app}\nExec=launch "{app}" %U\n')
 
     def o(self, *args, ok=None, env=None):
         words = [a for a in args if a not in ("-n", "-y")]
@@ -65,7 +79,7 @@ class Base(unittest.TestCase):
 class Opening(Base):
     def test_apps(self):
         self.assertIn("Calculator", self.o("-n", "calculator", ok=True))
-        self.assertIn("System Settings", self.o("-n", "settings", ok=True))
+        self.assertIn("System Settings" if MAC else "would run: o settings", self.o("-n", "settings", ok=True))
         self.assertIn("Disk Utility", self.o("-n", "disk", "utility", ok=True))
 
     def test_sites_searches_and_ports(self):
@@ -81,7 +95,7 @@ class Opening(Base):
         self.o("myproj", ok=True)
         self.o("notes.txt", "in", "textedit", ok=True)
         self.assertIn(f"open {d}\n", self.called())
-        self.assertRegex(self.called(), rf"open -a \S*TextEdit.app {d}/notes.txt")
+        self.assertRegex(self.called(), rf"(open -a \S*TextEdit.app|launch TextEdit) {d}/notes.txt")
 
     def opens(self, words, *expected):
         out = self.o("-n", *words.split(), ok=True)
@@ -105,7 +119,8 @@ class Opening(Base):
         self.opens("term edutech web", "edu-tech-web-app in Terminal")
         self.opens("term .", "~ in Terminal")
         self.o("term edutech", ok=True)  # quoted
-        self.assertIn(f"open -a /System/Applications/Utilities/Terminal.app {self.home}/Desktop/Work/Edutech", self.called())
+        how = "open -a /System/Applications/Utilities/Terminal.app" if MAC else "launch Terminal"
+        self.assertIn(f"{how} {self.home}/Desktop/Work/Edutech", self.called())
         self.assertIn("nothing called 'zzqqxx'", self.o("term", "zzqqxx", ok=False))
 
     def test_app_and_far_folder_in_any_order(self):
@@ -114,12 +129,14 @@ class Opening(Base):
         (self.bin / "mdfind").write_text(f'#!/bin/sh\ncase "$*" in *\\"\\*atlas\\*\\"*) echo "{far}";; esac\n')
         for words in ("terminal atlas", "atlas in terminal", "atlas terminal", "atlas term"):
             self.opens(words, "code/a/b/atlas in Terminal")
-        self.assertNotIn("atlas in", self.o("-n", "atla", "terminal"))  # part of a name is not enough this far away
+        if MAC:
+            self.assertNotIn("atlas in", self.o("-n", "atla", "terminal"))  # part of a name is not enough this far away
 
     def test_a_file_named_like_an_app_still_opens(self):
         self.folder("terminal notes")
         self.opens("terminal notes", "Desktop/terminal notes\n")
 
+    @only_mac  # on Linux the whole home folder counts as near
     def test_a_far_file_named_like_an_app_is_offered_first(self):
         both = [self.home / "code" / n for n in ("atlas", "atlas terminal")]
         for d in both:
@@ -138,7 +155,7 @@ class Opening(Base):
 
     def test_nicknames(self):
         self.opens("prefs", "System Settings")
-        self.assertIn("o install vivaldi", self.o("vivaldi", ok=False))
+        self.assertIn("o install vivaldi" if MAC else "not installed", self.o("vivaldi", ok=False))
         self.assertIn("term", self.o("apps", "terminal", ok=True))
         self.o("add", "tt", "terminal", ok=True)
         self.opens("tt", "Terminal")
@@ -159,7 +176,7 @@ class Opening(Base):
     def test_scripts_are_shown_not_run(self):
         d = self.folder("x", hello__command="echo hi")
         self.o("hello.command", ok=True)
-        self.assertEqual(self.called(), f"open -R {d}/hello.command\n")
+        self.assertEqual(self.called(), f"open -R {d}/hello.command\n" if MAC else f"open {d}\n")
 
     def test_shortcuts(self):
         self.o("add", "npm", "https://npmjs.com/search?q={q}", ok=True)
@@ -197,14 +214,17 @@ class Safety(Base):
 
     def test_protected_folders(self):
         home = str(core.HOME)
-        for p in ("/", "/Users", home, home + "/Documents", home + "/Library", "/System/Library", "/usr/local"):
+        for p in ("/", os.path.dirname(home), home, home + "/Documents", home + "/Library", "/System/Library", "/usr/local"):
             self.assertTrue(system.protected(p), p)
         for p in (home + "/Desktop/old.txt", home + "/Documents/a/b", "/Applications/Some.app"):
             self.assertFalse(system.protected(p), p)
 
     def test_text_is_passed_as_data(self):
         self.o("note", 'x" & (beep) & "', ok=True)
-        self.assertTrue(self.called().rstrip().endswith('end run x" & (beep) & "'))
+        if MAC:
+            self.assertTrue(self.called().rstrip().endswith('end run x" & (beep) & "'))
+        else:
+            self.assertIn('x" & (beep) & "', next((self.home / "notes").glob("*.md")).read_text())
 
     def test_calc(self):
         self.assertEqual(self.o("calc", "12*(3+4)"), "84\n")
@@ -283,6 +303,7 @@ class Framework(Base):
         self.assertIn("already connected", self.o("setup", ok=True))
         self.assertEqual(rc.read_text(), once)
         self.assertEqual(len(list(self.home.glob(".zshrc.before-o-*"))), 1)
+        self.assertIn("so they win", self.o("doctor"))
         framework.edit_rc(rc, "")
         self.assertEqual(rc.read_text().strip(), "export MINE=1")
 
@@ -311,12 +332,168 @@ class Framework(Base):
             self.assertEqual(err.strip(), "", theme.stem)
             self.assertTrue(out.strip(), theme.stem)
 
+    def test_every_theme_can_be_previewed(self):
+        shown = self.o("theme", "preview", "all", ok=True)
+        mine, theirs = framework.available_themes()
+        self.assertGreater(len(mine + theirs), 143)
+        self.assertEqual(shown.count("ls -la"), len(mine + theirs))
+
+    def test_more_than_oh_my_zsh(self):
+        every = framework.abouts()
+        self.assertGreater(len(every), 381)
+        self.assertEqual([n for n in every if n not in framework.FETCHED and not framework.plugin_dirs(n)], [])
+        names, funcs = framework.shortcuts_in("git")
+        self.assertGreater(len(names), 209)
+        for d in (ROOT / "plugins").iterdir():  # ours adds to theirs and never changes what a shortcut means
+            theirs = ROOT / "omz/plugins" / d.name / f"{d.name}.plugin.zsh"
+            if theirs.exists():
+                read = re.compile(r"^ *alias (?:-g )?([\w.-]+)=(.*)", re.M)
+                old, new = dict(read.findall(theirs.read_text())), dict(read.findall((d / theirs.name).read_text()))
+                self.assertEqual({k: new[k] for k in new if k in old}, {}, d.name)
+
+    # ---- the five things that used to be wrong ----
+    def test_your_own_settings_win(self):
+        rc = self.home / ".zshrc"
+        rc.write_text("# mine\nexport PATH=$HOME/tools:$PATH\n\n# my look\nPROMPT='mine> '\nalias ll='ls -1'\nbindkey -v\nunsetopt share_history\n")
+        self.o("setup", ok=True)
+        text = rc.read_text()
+        self.assertLess(text.index("tools:"), text.index("justopen"))
+        self.assertLess(text.index("justopen"), text.index("# my look"))
+        out, err = self.zsh('print -r -- $PROMPT; alias ll; bindkey -lL main; [[ -o share_history ]] || print private')
+        self.assertEqual(err, "")
+        for want in ("mine>", "ll='ls -1'", "viins", "private"):
+            self.assertIn(want, out)
+
+    def test_setup_moves_an_old_block_up(self):
+        rc = self.home / ".zshrc"
+        rc.write_text("alias ll='ls -1'\n\n" + framework.block_for("zsh") + "\n")
+        self.assertIn("Run: o setup", self.o("doctor"))
+        self.o("setup", ok=True)
+        self.assertLess(rc.read_text().index("justopen"), rc.read_text().index("alias ll"))
+        self.assertIn("so they win", self.o("doctor"))
+
+    def test_new_tools_get_completions(self):
+        self.o("setup", ok=True)
+        place = self.home / ".config/o/completions"
+        place.mkdir()
+        self.assertIn("none", self.zsh('print ${_comps[newtool1]:-none}')[0])
+        (place / "_newtool1").write_text("#compdef newtool1\n_message hi\n")
+        self.assertIn("_newtool1", self.zsh('print ${_comps[newtool1]:-none}')[0])
+        time.sleep(1.1)
+        self.zsh("true")
+        dump = next((self.home / ".cache/o").glob("zcompdump-*[0-9]"))
+        before = dump.stat().st_mtime_ns
+        self.zsh("true")
+        self.assertEqual(dump.stat().st_mtime_ns, before)  # and nothing is worked out again without a reason
+
+    def test_a_slow_git_does_not_hold_up_the_prompt(self):
+        slow = self.bin / "git"
+        slow.write_text("#!/bin/sh\ncase $1 in status) sleep 3; echo '# branch.head slowbranch' ;; *) exec /usr/bin/git \"$@\" ;; esac\n")
+        slow.chmod(0o755)
+        self.o("setup", ok=True)
+        out = self.press_keys(b"print now-$(( 40 + 2 ))\r", wait=1.5, after=4)
+        early, late = out
+        self.assertIn("now-42", early)
+        self.assertNotIn("slowbranch", early)
+        self.assertIn("slowbranch", late)
+
+    def press_keys(self, keys, wait, after):
+        """What shows up `wait` seconds after typing, and what follows without touching anything."""
+        self.zsh("true")  # first-time work is not what this measures
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(self.home)
+            os.execve("/bin/zsh" if os.path.exists("/bin/zsh") else shutil.which("zsh"), ["zsh", "-i"], {**self.env, "PATH": f"{self.bin}:{self.env['PATH']}"})
+        parts = []
+        for send, secs in ((b"", 2.0), (keys, wait), (b"", after)):
+            os.write(fd, send)
+            text, end = b"", time.time() + secs
+            while time.time() < end:
+                if select.select([fd], [], [], 0.05)[0]:
+                    text += os.read(fd, 65536)
+            parts.append(text.decode(errors="replace"))
+        os.write(fd, b"\x03exit\r")
+        time.sleep(0.3)
+        os.close(fd)
+        os.waitpid(pid, 0)
+        return parts[1:]
+
+    def test_a_failed_update_is_not_tried_in_every_window(self):
+        home = self.home / "copy"
+        shutil.copytree(ROOT, home, ignore=shutil.ignore_patterns(".git", "*.zwc", "node_modules"))
+        (home / "bin/o").write_text(f"#!/bin/sh\necho tried >> {self.home}/tries\nexit 1\n")
+        self.config.mkdir(parents=True)
+        (self.config / "last_update").write_text("1000\n")
+        (self.config / "update_mode").write_text("auto\n")
+        (self.home / ".zshrc").write_text(f"source {home}/shell/o.zsh\n")
+        for _ in range(3):
+            self.assertEqual(self.zsh("true")[1], "")
+        time.sleep(0.5)
+        self.assertEqual((self.home / "tries").read_text().split(), ["tried"])
+
+    def test_docker_leaves_d_alone(self):
+        self.o("setup", ok=True)
+        self.o("plugin", "enable", "docker", ok=True)
+        self.assertIn("d: function", self.zsh("whence -w d")[0])
+
+    # ---- coming from Oh My Zsh ----
+    OMZ_RC = """# my setup
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+plugins=(
+  git   # the best one
+  mine z
+)
+source $ZSH/oh-my-zsh.sh
+alias ll='ls -1'
+"""
+
+    def with_omz(self):
+        mine = self.home / ".oh-my-zsh/custom/plugins/mine"
+        mine.mkdir(parents=True)
+        (mine / "mine.plugin.zsh").write_text("alias frommine=yes\n")
+        (self.home / ".oh-my-zsh/custom/more.zsh").write_text("alias fromcustom=yes\n")
+        (self.home / ".oh-my-zsh/oh-my-zsh.sh").write_text("omz() { : }\n")
+        rc = self.home / ".zshrc"
+        rc.write_text(self.OMZ_RC)
+        return rc
+
+    def test_switch_and_back(self):
+        rc = self.with_omz()
+        self.assertIn("git, mine, z", self.o("switch", ok=True))
+        out, err = self.zsh("alias gst frommine fromcustom ll; whence -w omz z; print -r -- $PROMPT; alias '...'")
+        self.assertEqual(err, "")
+        for want in ("gst='git status'", "frommine=yes", "fromcustom=yes", "ll='ls -1'", "omz: function", "git_prompt_info", "../.."):
+            self.assertIn(want, out)
+        self.assertIn("already switched", self.o("switch", ok=True))
+        self.assertIn("already connected", self.o("setup", ok=True))  # which must not move it
+        self.o("switch", "back", ok=True)
+        self.assertTrue(rc.read_text().startswith(self.OMZ_RC))
+
+    def test_plugins_line_in_zshrc_is_kept_up(self):
+        rc = self.with_omz()
+        self.o("switch", ok=True)
+        self.o("plugin", "enable", "docker", "sudo", ok=True)
+        self.o("plugin", "disable", "z", ok=True)
+        self.o("theme", "set", "clean", ok=True)
+        text = rc.read_text()
+        self.assertIn("git   # the best one\n  mine \n  docker sudo\n)", text)
+        self.assertIn('ZSH_THEME="o/clean"', text)
+        self.assertEqual(self.config.joinpath("enabled").read_text().strip() if self.config.joinpath("enabled").exists() else "", "")
+
+    def test_omz_command(self):
+        self.o("setup", ok=True)
+        out, err = self.zsh("omz plugin load web-search; whence -w google; omz theme use robbyrussell; print -r -- $PROMPT; omz plugin info sudo; omz version")
+        self.assertEqual(err, "")
+        for want in ("google: alias", "git_prompt_info", "sudo", "justopen"):
+            self.assertIn(want, out)
+
     def test_branch_names_are_inert_in_the_prompt(self):
         self.o("setup", ok=True)
         d = self.folder("repo")
         self.git(d, "init", "-b", "x$(echo${IFS}RAN)%n")
         (d / "new").write_text("")
-        out, _ = self.zsh(f'cd {d}; _o_git; print -P -- "$PROMPT"')
+        out, _ = self.zsh(f'cd {d}; for f in $precmd_functions; do $f; done; print -P -- "$PROMPT"')
         self.assertIn("x$(echo${IFS}RAN)%n", out)
         self.assertIn("*", out)
 
@@ -409,7 +586,7 @@ class Framework(Base):
     def test_bash(self):
         self.o("setup", "bash", ok=True)
         d = self.folder("bashdir")
-        r = subprocess.run(["/bin/bash", "-lic",
+        r = subprocess.run(["/bin/bash", "-lic" if MAC else "-ic",
                             "o cd bashdir; pwd; COMP_WORDS=(o plug); COMP_CWORD=1; _o_complete; echo $COMPREPLY"],
                            env=self.env, capture_output=True, text=True, cwd=self.home, stdin=subprocess.DEVNULL)
         self.assertIn(str(d), r.stdout, r.stderr)
@@ -470,11 +647,16 @@ class Picker(Base):
         self.assertIn("would open: Calculator", self.keys(b"calculator", b"\r"))
 
     def test_a_pick_is_remembered(self):
-        far = self.home / "Library" / "qqz-plans"  # only Spotlight finds this one
+        away = tempfile.mkdtemp(prefix="o-away-")
+        self.addCleanup(shutil.rmtree, away, True)
+        far = (self.home / "Library" if MAC else Path(away)) / "qqz-plans"  # only a search of the whole computer finds this one
         far.mkdir(parents=True)
-        (self.bin / "mdfind").write_text(f'#!/bin/sh\necho "{far}"\n')
+        for tool in ("mdfind", "plocate"):
+            (self.bin / tool).write_text(f'#!/bin/sh\necho "{far}"\n')
+            (self.bin / tool).chmod(0o755)
         self.assertIn("remembered: o qqz", self.keys(b"\r", args=("qqz",)))
-        (self.bin / "mdfind").write_text("#!/bin/sh\n")
+        for tool in ("mdfind", "plocate"):
+            (self.bin / tool).write_text("#!/bin/sh\n")
         self.assertIn("qqz-plans", self.o("-n", "qqz", ok=True))
 
     def test_escape_opens_nothing(self):
@@ -567,8 +749,9 @@ class Window(Base):
         end = time.time() + 5
         while "sleep" not in self.called() and time.time() < end:
             time.sleep(0.1)
-        self.assertRegex(self.called(), r"display notification.* Failed after 1s sleep")
+        self.assertRegex(self.called(), r"display notification.* Failed after 1s sleep" if MAC else r"notify-send .*sleep.* Failed after 1s")
 
+    @only_mac
     def test_hotkey(self):
         app = {"__CFBundleIdentifier": "com.example.term"}
         self.assertIn("don't know the key", self.o("look", "hotkey", "ctrl+zz", ok=False, env=app))
@@ -584,6 +767,7 @@ class Window(Base):
         self.o("look", "hotkey", "off", ok=True)
         self.assertFalse(plist.exists())
 
+    @only_mac
     def test_mirror_and_pictures(self):
         (self.home / "Desktop").mkdir()
         text, code = self.tty([str(ROOT / "bin/o"), "mirror", "ascii"], ("q quit", b"s"), ("saved", b"x"), ("letters: 0 and 1", b"c"), ("color: blocks", b"q"),
@@ -620,6 +804,86 @@ class Window(Base):
         self.assertIn(f"tmux split-window -h -c {self.home}", self.called())
 
 
+class Linux(Base):
+    """The Linux side, also checked on a Mac by telling Python it runs on Linux."""
+    def lin(self, *args, ok=True):
+        code = "import sys; sys.platform = 'linux'; sys.path.insert(0, sys.argv.pop(1)); from justopen.cli import main; sys.exit(main(sys.argv[1:]))"
+        r = subprocess.run([sys.executable, "-c", code, str(ROOT / "lib"), *args], env=self.lenv, capture_output=True, text=True,
+                           cwd=self.home, stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def setUp(self):
+        super().setUp()
+        share = self.home / ".local/share/applications"
+        share.mkdir(parents=True, exist_ok=True)
+        for name in ("xdg-open", "code", "firefox", "xclip", "apt-get", "sudo", "notify-send"):
+            f = self.bin / name
+            f.write_text(f'#!/bin/sh\necho "{name} $*" >> "{self.calls}"\n')
+            f.chmod(0o755)
+        (share / "code.desktop").write_text("[Desktop Entry]\nName=Visual Studio Code\nExec=code --new %F\nType=Application\n[Desktop Action x]\nExec=wrong\n")
+        (share / "ff.desktop").write_text("[Desktop Entry]\nName=Firefox Web Browser\nExec=firefox %u\n")
+        (share / "hidden.desktop").write_text("[Desktop Entry]\nName=Hidden\nExec=x\nNoDisplay=true\n")
+        self.lenv = {**self.env, "XDG_DATA_DIRS": str(self.home / "none"), "XDG_DATA_HOME": str(self.home / ".local/share")}
+
+    def test_opening(self):
+        d = self.folder("shop", report__txt="x")
+        self.lin("vsc")
+        self.lin("vsc", "shop")
+        self.lin("shop", "in", "vsc")
+        self.lin("firefox", "github.com")
+        self.lin("github.com")
+        self.lin("report.txt")
+        self.assertEqual(self.called().replace(" \n", "\n").splitlines(), ["code --new", f"code --new {d}", f"code --new {d}", "firefox https://github.com",
+                                                      "xdg-open https://github.com", f"xdg-open {d}/report.txt"])
+        self.assertNotIn("Hidden", self.lin("apps"))
+
+    def test_trash_and_zip(self):
+        d = self.folder("old", a__txt="keep")
+        self.lin("zip", str(d))
+        shutil.move(f"{d}.zip", self.home / "x.zip")
+        self.lin("extract", str(self.home / "x.zip"))
+        self.assertEqual((self.home / "x/old/a.txt").read_text(), "keep")
+        from justopen import desktop
+        old, desktop.DATA = desktop.DATA, self.home / "share"
+        self.addCleanup(setattr, desktop, "DATA", old)
+        path = os.environ["PATH"]
+        os.environ["PATH"] = str(self.bin)
+        self.addCleanup(os.environ.__setitem__, "PATH", path)
+        self.assertIsNone(desktop.trash([str(d)]))
+        self.assertEqual((self.home / "share/Trash/files/old/a.txt").read_text(), "keep")
+        self.assertIn(f"Path={d}", (self.home / "share/Trash/info/old.trashinfo").read_text())
+
+    def test_a_file_newer_than_the_index_is_found(self):
+        (self.bin / "plocate").write_text("#!/bin/sh\necho /etc/hosts\n")
+        (self.bin / "plocate").chmod(0o755)
+        self.folder("deep", hosts__txt="x")
+        out = self.lin("find", "hosts")
+        self.assertIn("deep/hosts.txt", out)
+        self.assertIn("/etc/hosts", out)
+
+    def test_a_started_app_outlives_o(self):
+        app = self.home / "app"
+        app.write_text(f'#!/bin/sh\nsleep 1.5; echo warning >&2 || exit 1; echo warning >&2 && echo alive > "{self.home}/alive"\n')
+        app.chmod(0o755)
+        (self.home / ".local/share/applications/slow.desktop").write_text(f"[Desktop Entry]\nName=Slowpoke\nExec={app}\n")
+        self.lin("slowpoke")
+        time.sleep(1.8)
+        self.assertTrue((self.home / "alive").exists())
+
+    def test_everyday_commands(self):
+        self.lin("copy", "hi")
+        self.lin("install", "jq")
+        self.lin("install", "--reinstall", "jq", ok=False)
+        self.assertIn("xclip -selection clipboard", self.called())
+        self.assertRegex(self.called(), r"apt-get install jq")
+        self.lin("note", "call", "home")
+        self.assertIn("call home", next((self.home / "notes").glob("*.md")).read_text())
+        self.lin("settings", ok=False)
+        self.assertIn("only works on a Mac", self.lin("mirror", ok=False))
+        self.assertNotIn("this Mac", self.lin("help"))
+
+
 class Keys(Base):
     """Real key presses in a real terminal: what people coming from Oh My Zsh expect."""
     def press(self, shell, *keys):
@@ -629,7 +893,7 @@ class Keys(Base):
         pid, fd = pty.fork()
         if pid == 0:
             os.chdir(self.home)
-            os.execve(f"/bin/{shell}", [shell, "-il"], self.env)
+            os.execve(f"/bin/{shell}", [shell, "-il" if MAC else "-i"], self.env)
         text = b""
 
         def read(secs):

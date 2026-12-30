@@ -2,7 +2,7 @@
 import json, os, re, signal, socket, subprocess, sys, time
 from pathlib import Path
 
-from .core import HOME, RUN_DIR, SERVER_WAIT, EDITORS, WORKSPACES, apps, files, load, rank, save, score
+from .core import HOME, RUN_DIR, SERVER_WAIT, EDITORS, WORKSPACES, apps, edits, files, load, opens, rank, save, score
 from .picker import picker
 
 
@@ -139,7 +139,7 @@ def start(name, ws, do):
         return 0
     bad = 0
     if ws.get("editor"):
-        bad |= do.run(["open", "-a", ws["editor"], d], f"{ws['editor']}: {d.replace(str(HOME), '~', 1)}")
+        bad |= do.run(opens(d, next((a for a in apps() if a[1] == ws["editor"]), ("app", ws["editor"], ws["editor"]))), f"{ws['editor']}: {d.replace(str(HOME), '~', 1)}")
     if ws.get("run"):
         url = start_server(name, ws)
         bad |= do.url(url) if url else 1
@@ -243,7 +243,7 @@ def workspace_command(cmd, rest, do, usage, tty):
     if rest == ["edit"]:
         if not WORKSPACES.exists():
             sys.exit("o: no workspaces yet. Make one with: o start <project>")
-        return do.run(["open", "-t", str(WORKSPACES)], str(WORKSPACES))
+        return do.run(edits(WORKSPACES), str(WORKSPACES))
     if len(rest) == 2 and rest[0] == "rm":
         name = rest[1].lower()
         if name not in spaces:
