@@ -43,6 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: sudo apt-get update -q && sudo apt-get install -yq zsh tmux xdg-utils
+      # GitHub's machines let everyone write to /usr/share, and Ubuntu's zsh stops to ask about that in every new window
+      - run: zsh -fc 'autoload -Uz compaudit; compaudit' | xargs -r sudo chmod go-w
       - name: Tests
         run: /usr/bin/python3 -m unittest discover -v tests
       - name: npm
