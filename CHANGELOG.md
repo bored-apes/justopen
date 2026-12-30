@@ -19,6 +19,7 @@
 - Fixed: the prompt waited for git in big projects. Now it appears at once and the branch follows
 - Fixed: a failed automatic update was tried again in every new window. Now once a day
 - Fixed: the docker plugin took over `d`, which lists your recent folders. The short name for docker is now `dk`
+- Fixed: plain `o` crashed when the computer's language setting was not installed
 - The first `o mirror` now says that getting ready can take a minute
 
 ## 1.2.0

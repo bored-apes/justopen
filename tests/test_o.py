@@ -646,6 +646,10 @@ class Picker(Base):
     def test_type_and_enter(self):
         self.assertIn("would open: Calculator", self.keys(b"calculator", b"\r"))
 
+    def test_a_language_that_is_not_installed(self):
+        self.env.update(LANG="xx_YY.UTF-8", LC_ALL="xx_YY.UTF-8")
+        self.assertIn("would open: Calculator", self.keys(b"calculator", b"\r"))
+
     def test_a_pick_is_remembered(self):
         away = tempfile.mkdtemp(prefix="o-away-")
         self.addCleanup(shutil.rmtree, away, True)

@@ -62,7 +62,12 @@ def picker(items, usage, query="", keep_order=False):
                 query, sel = "", 0
             elif isinstance(k, str) and k.isprintable():
                 query, sel = query + k, 0
-    locale.setlocale(locale.LC_ALL, "")
+    for name in ("", "C.UTF-8", "en_US.UTF-8", "C"):  # the language asked for is not always installed
+        try:
+            locale.setlocale(locale.LC_ALL, name)
+            break
+        except locale.Error:
+            pass
     os.environ.setdefault("ESCDELAY", "25")
     try:
         return curses.wrapper(ui)
