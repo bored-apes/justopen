@@ -1,6 +1,6 @@
 {
   "name": "justopen",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Type o and a few letters to open anything on your Mac or Linux computer: apps, files, sites, whole projects",
   "keywords": ["cli", "launcher", "macos", "linux", "zsh", "bash", "terminal", "productivity", "oh-my-zsh", "dotfiles"],
   "homepage": "https://justopen.dev/",
