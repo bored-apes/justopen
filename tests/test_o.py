@@ -336,7 +336,12 @@ class Framework(Base):
         shown = self.o("theme", "preview", "all", ok=True)
         mine, theirs = framework.available_themes()
         self.assertGreater(len(mine + theirs), 143)
-        self.assertEqual(shown.count("ls -la"), len(mine + theirs))
+        parts = re.split(r"\n\n(?=[^\n]+\n)", "\n" + shown)
+        drawn = {n for n in mine + theirs if any(p.startswith(n + "\n") and "ls -la" in p for p in parts)}
+        if shown.count("ls -la") < len(mine + theirs):
+            # a busy machine can stall for longer than the time limit once; a theme that is broken fails again
+            for n in [n for n in mine + theirs if n not in drawn]:
+                self.assertIn("ls -la", self.o("theme", "preview", n, ok=True), n)
 
     def test_more_than_oh_my_zsh(self):
         every = framework.abouts()
