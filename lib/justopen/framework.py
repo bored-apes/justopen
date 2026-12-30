@@ -293,7 +293,7 @@ def theme(ctx, args):
                 sys.exit(f"o: no theme called '{n}'")
             print(f"\n{n}", flush=True)
             try:
-                subprocess.run(["zsh", "-fc", 'O_PREVIEW=1 O_THEME_FILE=$2; source "$1/shell/o.zsh"; print -P -- "${PROMPT}ls -la"',
+                subprocess.run(["zsh", "-fc", 'O_PREVIEW=1 O_THEME_FILE=$2; source "$1/shell/o.zsh"; print -nP -- $PROMPT; print "ls -la"',
                                 "zsh", str(ROOT), str(f)], env={**os.environ, "O_PREVIEW": "1"}, timeout=10)
             except subprocess.TimeoutExpired:
                 print("  (took too long to draw)")
