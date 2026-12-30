@@ -41,8 +41,8 @@ jobs:
           mkdir -p Formula && cp /tmp/justopen.rb Formula/justopen.rb
           git add Formula
           git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "bored-apes"
+          git config user.email "67424910+bored-apes@users.noreply.github.com"
           git commit -m "homebrew: $version"
           git push origin main
 
